@@ -1,5 +1,7 @@
 library;
 
+export 'src/analytics/analytics_fake.dart';
+export 'src/erros/registro_erros_fake.dart';
 export 'src/features/acessos/repositories/acessos_repository_fake.dart';
 export 'src/features/auth/repositories/auth_repository_fake.dart';
 export 'src/features/cadastro/repositories/cadastro_repository_fake.dart';

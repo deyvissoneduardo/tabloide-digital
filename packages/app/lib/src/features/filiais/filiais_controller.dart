@@ -4,9 +4,11 @@ import 'package:tabloide_app/src/features/filiais/services/filial_service_app.da
 import 'package:tabloide_core/tabloide_core.dart';
 
 class FiliaisController extends ChangeNotifier {
-  FiliaisController(this._service);
+  FiliaisController(this._service, this._analytics);
 
   final FilialServiceApp _service;
+
+  final Analytics _analytics;
 
   FiliaisEstado _estado = const FiliaisCarregando();
   FilialResponse? _emUso;
@@ -41,9 +43,10 @@ class FiliaisController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void usar(FilialResponse filial) {
+  Future<void> usar(FilialResponse filial) async {
     _emUso = filial;
     notifyListeners();
+    await _analytics.registrarEvento(EventoAnalytics.filialSelecionada);
   }
 
   void salva(FilialResponse filial) {

@@ -143,7 +143,10 @@ class _PerfilScreenState extends State<PerfilScreen> {
     filiais.limpar();
     home.selecionar(SecaoPainel.inicio);
     await navegador.pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'login'),
+        builder: (_) => const LoginScreen(),
+      ),
       (_) => false,
     );
   }

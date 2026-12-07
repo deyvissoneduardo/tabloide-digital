@@ -12,17 +12,25 @@ HomeController controllerDeTeste({
   HomeRepository repository = const HomeRepositoryFake(atraso: Duration.zero),
 }) => HomeController(HomeServiceApp(repository));
 
-AcessosController acessosControllerDeTeste({AcessosRepository? repository}) =>
-    AcessosController(AcessosServiceApp(repository ?? AcessosRepositoryFake()));
+AcessosController acessosControllerDeTeste({
+  Analytics? analytics,
+  AcessosRepository? repository,
+}) => AcessosController(
+  AcessosServiceApp(repository ?? AcessosRepositoryFake()),
+  analytics ?? AnalyticsFake(),
+);
 
 LoginController loginControllerDeTeste({
+  Analytics? analytics,
   AuthRepository? repository,
   Sessao? sessao,
 }) => LoginController(
   AuthServiceApp(repository ?? AuthRepositoryFake(), sessao ?? sessaoDeTeste()),
+  analytics ?? AnalyticsFake(),
 );
 
 CadastroController cadastroControllerDeTeste({
+  Analytics? analytics,
   CadastroRepository? repository,
   Sessao? sessao,
 }) => CadastroController(
@@ -30,17 +38,22 @@ CadastroController cadastroControllerDeTeste({
     repository ?? CadastroRepositoryFake(),
     sessao ?? sessaoDeTeste(),
   ),
+  analytics ?? AnalyticsFake(),
 );
 
-FiliaisController filiaisControllerDeTeste({FilialRepository? repository}) =>
-    FiliaisController(
-      FilialServiceApp(
-        repository ?? FilialRepositoryFake(filiais: [filialFake]),
-        CepRepositoryFake(),
-      ),
-    );
+FiliaisController filiaisControllerDeTeste({
+  Analytics? analytics,
+  FilialRepository? repository,
+}) => FiliaisController(
+  FilialServiceApp(
+    repository ?? FilialRepositoryFake(filiais: [filialFake]),
+    CepRepositoryFake(),
+  ),
+  analytics ?? AnalyticsFake(),
+);
 
 FilialFormController filialFormControllerDeTeste({
+  Analytics? analytics,
   FilialRepository? repository,
   CepRepository? cep,
 }) => FilialFormController(
@@ -48,6 +61,7 @@ FilialFormController filialFormControllerDeTeste({
     repository ?? FilialRepositoryFake(),
     cep ?? CepRepositoryFake(),
   ),
+  analytics ?? AnalyticsFake(),
 );
 
 PerfilController perfilControllerDeTeste({
@@ -69,9 +83,11 @@ PanfletosController panfletosControllerDeTeste({
 );
 
 PanfletoFormController panfletoFormControllerDeTeste({
+  Analytics? analytics,
   PanfletoRepository? repository,
 }) => PanfletoFormController(
   PanfletoServiceApp(repository ?? PanfletoRepositoryFake()),
+  analytics ?? AnalyticsFake(),
 );
 
 CategoriasController categoriasControllerDeTeste({
@@ -83,9 +99,11 @@ CategoriasController categoriasControllerDeTeste({
 );
 
 CategoriaFormController categoriaFormControllerDeTeste({
+  Analytics? analytics,
   CategoriaRepository? repository,
 }) => CategoriaFormController(
   CategoriaServiceApp(repository ?? CategoriaRepositoryFake()),
+  analytics ?? AnalyticsFake(),
 );
 
 ProdutosController produtosControllerDeTeste({ProdutoRepository? repository}) =>
@@ -96,12 +114,15 @@ ProdutosController produtosControllerDeTeste({ProdutoRepository? repository}) =>
     );
 
 ProdutoFormController produtoFormControllerDeTeste({
+  Analytics? analytics,
   ProdutoRepository? repository,
 }) => ProdutoFormController(
   ProdutoServiceApp(repository ?? ProdutoRepositoryFake()),
+  analytics ?? AnalyticsFake(),
 );
 
 PaginaController paginaControllerDeTeste({
+  Analytics? analytics,
   EstruturaRepository? estrutura,
   IdentidadeRepository? identidade,
   PanfletoRepository? panfletos,
@@ -113,6 +134,7 @@ PaginaController paginaControllerDeTeste({
     panfletos ?? PanfletoRepositoryFake(panfletos: [panfletoFake]),
     configuracao ?? ConfiguracaoPaginaRepositoryFake(),
   ),
+  analytics ?? AnalyticsFake(),
 );
 
 PaginasPublicadasController paginasPublicadasControllerDeTeste({
@@ -130,6 +152,7 @@ PaginasPublicadasController paginasPublicadasControllerDeTeste({
 class LinkServiceDeTeste extends LinkServiceApp {
   LinkServiceDeTeste({this.abre = true})
     : super(
+        analytics: AnalyticsFake(),
         abrirUrl: (_) async => abre,
         compartilharNoSistema: (_) async => ShareResult.unavailable,
       );
@@ -176,6 +199,7 @@ SingleChildWidget _notificador<T extends ChangeNotifier>(
 
 Widget montarTela(
   Widget tela, {
+  Analytics? analytics,
   Sessao? sessao,
   HomeController? home,
   LoginController? login,
@@ -215,6 +239,7 @@ Widget montarTela(
   return MultiProvider(
     providers: [
       Provider<Sessao>.value(value: sessaoDaTela),
+      Provider<Analytics>.value(value: analytics ?? AnalyticsFake()),
       _notificador(home, controllerDeTeste),
       _notificador(login, () => loginControllerDeTeste(sessao: sessaoDaTela)),
       _notificador(

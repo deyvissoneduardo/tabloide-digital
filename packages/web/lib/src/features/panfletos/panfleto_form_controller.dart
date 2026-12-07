@@ -12,9 +12,11 @@ typedef ArquivoEscolhido = ({Uint8List bytes, String nome});
 bool _ehPdf(String nome) => nome.toLowerCase().endsWith('.pdf');
 
 class PanfletoFormController extends ChangeNotifier {
-  PanfletoFormController(this._service);
+  PanfletoFormController(this._service, this._analytics);
 
   final PanfletoServiceWeb _service;
+
+  final Analytics _analytics;
 
   PanfletoFormEstado _estado = const PanfletoFormOcioso();
   Map<String, List<String>> _errosDosCampos = const {};
@@ -116,6 +118,14 @@ class PanfletoFormController extends ChangeNotifier {
         }
     }
     notifyListeners();
+    if (resultado.isSuccess) {
+      await _analytics.registrarEvento(
+        EventoAnalytics.panfletoSalvo,
+        parametros: {
+          'modo': ModoFormulario.de(editando: panfleto != null).name,
+        },
+      );
+    }
   }
 
   Future<Either<Falha, PanfletoResponse>> _editar(

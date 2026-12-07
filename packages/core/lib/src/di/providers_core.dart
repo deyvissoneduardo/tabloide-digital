@@ -1,5 +1,9 @@
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
+import 'package:tabloide_core/src/analytics/analytics.dart';
+import 'package:tabloide_core/src/analytics/analytics_firebase.dart';
+import 'package:tabloide_core/src/erros/registro_erros.dart';
+import 'package:tabloide_core/src/erros/registro_erros_analytics.dart';
 import 'package:tabloide_core/src/features/acessos/repositories/acessos_repository.dart';
 import 'package:tabloide_core/src/features/acessos/repositories/acessos_repository_api.dart';
 import 'package:tabloide_core/src/features/auth/repositories/auth_repository.dart';
@@ -52,7 +56,14 @@ List<SingleChildWidget> providersCore({
   EstruturaRepository? estruturaRepository,
   ConfiguracaoPaginaRepository? configuracaoPaginaRepository,
   AcessosRepository? acessosRepository,
+  Analytics? analytics,
+  RegistroErros? registroErros,
 }) => [
+  Provider<Analytics>(create: (_) => analytics ?? AnalyticsFirebase()),
+  Provider<RegistroErros>(
+    create: (context) =>
+        registroErros ?? RegistroErrosAnalytics(context.read<Analytics>()),
+  ),
   Provider<Sessao>(
     create: (_) => Sessao(armazenamento ?? ArmazenamentoPreferencias()),
   ),
@@ -62,6 +73,7 @@ List<SingleChildWidget> providersCore({
         DioRestClient(
           baseUrl: baseUrl,
           token: () => context.read<Sessao>().token,
+          registroErros: context.read<RegistroErros>(),
         ),
   ),
   Provider<AuthRepository>(
@@ -77,8 +89,14 @@ List<SingleChildWidget> providersCore({
         filialRepository ?? FilialRepositoryApi(context.read<RestClient>()),
   ),
   Provider<CepRepository>(
-    create: (_) =>
-        cepRepository ?? CepRepositoryViaCep(DioRestClient(baseUrl: urlViaCep)),
+    create: (context) =>
+        cepRepository ??
+        CepRepositoryViaCep(
+          DioRestClient(
+            baseUrl: urlViaCep,
+            registroErros: context.read<RegistroErros>(),
+          ),
+        ),
   ),
   Provider<IdentidadeRepository>(
     create: (context) =>

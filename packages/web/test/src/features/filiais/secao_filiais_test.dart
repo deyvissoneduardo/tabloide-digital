@@ -29,7 +29,7 @@ void main() {
       repository = FilialRepositoryFake(filiais: lista);
       filiais = filiaisControllerDeTeste(repository: repository);
       await tester.runAsync(filiais.carregar);
-      if (emUso != null) filiais.usar(emUso);
+      if (emUso != null) await filiais.usar(emUso);
       await tester.pumpWidget(
         montarTela(
           const HomeScreen(),

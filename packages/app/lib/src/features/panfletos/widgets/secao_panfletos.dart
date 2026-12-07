@@ -35,6 +35,8 @@ class _SecaoPanfletosState extends State<SecaoPanfletos> {
     PanfletoResponse? panfleto,
   }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
+      settings: const RouteSettings(name: 'panfleto_form'),
+
       builder: (_) =>
           PanfletoFormScreen(filialId: filial.id, panfleto: panfleto),
     ),

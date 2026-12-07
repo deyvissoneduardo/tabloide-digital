@@ -35,6 +35,8 @@ class _EditorPaginaState extends State<EditorPagina> {
       case Success(valor: final produto):
         final editado = await Navigator.of(context).push<ProdutoResponse>(
           MaterialPageRoute(
+            settings: const RouteSettings(name: 'produto_form'),
+
             builder: (_) =>
                 ProdutoFormScreen(filialId: filialId, produto: produto),
           ),

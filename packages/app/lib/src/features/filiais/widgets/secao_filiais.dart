@@ -13,7 +13,10 @@ class SecaoFiliais extends StatelessWidget {
     BuildContext context, {
     FilialResponse? filial,
   }) => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => FilialFormScreen(filial: filial)),
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: 'filial_form'),
+      builder: (_) => FilialFormScreen(filial: filial),
+    ),
   );
 
   Future<void> _agir(
@@ -24,7 +27,8 @@ class SecaoFiliais extends StatelessWidget {
     final controller = context.read<FiliaisController>();
     switch (acao) {
       case AcaoFilial.usar:
-        controller.usar(filial);
+        await controller.usar(filial);
+        if (!context.mounted) return;
         mostrarAviso(context, 'Agora você está na filial ${filial.nome}.');
       case AcaoFilial.editar:
         await _abrirFormulario(context, filial: filial);
@@ -55,6 +59,8 @@ class SecaoFiliais extends StatelessWidget {
         if (controller.emUso == null) {
           await Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute<void>(
+              settings: const RouteSettings(name: 'escolher_filial'),
+
               builder: (_) => const EscolherFilialScreen(),
             ),
             (_) => false,

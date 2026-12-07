@@ -76,9 +76,11 @@ List<CategoriaEstruturaResponse> _comProduto(
 }
 
 class PaginaController extends ChangeNotifier {
-  PaginaController(this._service);
+  PaginaController(this._service, this._analytics);
 
   final PaginaServiceApp _service;
+
+  final Analytics _analytics;
 
   String? _filialId;
   PaginaEstado _estado = const PaginaCarregando();
@@ -221,6 +223,9 @@ class PaginaController extends ChangeNotifier {
         break;
     }
     notifyListeners();
+    if (fim.isSuccess) {
+      await _analytics.registrarEvento(EventoAnalytics.paginaPublicada);
+    }
     return fim;
   }
 

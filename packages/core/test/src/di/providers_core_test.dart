@@ -57,6 +57,11 @@ void main() {
 
         expect(contexto.read<RestClient>(), isA<RestClient>());
         expect(contexto.read<HomeService>(), isA<_ServicoDeTeste>());
+        expect(
+          contexto.read<RegistroErros>(),
+          isA<RegistroErrosAnalytics>(),
+          reason: 'sem registro injetado (web), erros de API vão ao Analytics',
+        );
 
         final controller = contexto.read<HomeController>();
         expect(

@@ -4,9 +4,11 @@ import 'package:tabloide_app/src/features/acessos/acessos_estado.dart';
 import 'package:tabloide_app/src/features/acessos/services/acessos_service_app.dart';
 
 class AcessosController extends ChangeNotifier {
-  AcessosController(this._service);
+  AcessosController(this._service, this._analytics);
 
   final AcessosServiceApp _service;
+
+  final Analytics _analytics;
 
   PeriodoAcessos _periodo = PeriodoAcessos.padrao;
   String? _filialId;
@@ -64,12 +66,29 @@ class AcessosController extends ChangeNotifier {
     if (periodo == _periodo) return;
     _periodo = periodo;
     await carregar();
+    await _analytics.registrarEvento(
+      EventoAnalytics.acessosFiltro,
+      parametros: {
+        'tipo': 'periodo',
+        'dias': periodo.dias,
+        'tipo_periodo': periodo is PeriodoPersonalizado
+            ? 'personalizado'
+            : 'predefinido',
+      },
+    );
   }
 
   Future<void> mudarFilial(String? filialId) async {
     if (filialId == _filialId) return;
     _filialId = filialId;
     await carregar();
+    await _analytics.registrarEvento(
+      EventoAnalytics.acessosFiltro,
+      parametros: {
+        'tipo': 'filial',
+        'escopo': filialId == null ? 'todas' : 'uma',
+      },
+    );
   }
 
   Future<void> filiaisMudaram(List<String> filialIds) async {

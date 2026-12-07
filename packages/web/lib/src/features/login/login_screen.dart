@@ -34,7 +34,10 @@ class _LoginScreenState extends State<LoginScreen> {
     switch (controller.estado) {
       case LoginConcluido():
         await Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => const InicioSessaoScreen()),
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: 'inicio_sessao'),
+            builder: (_) => const InicioSessaoScreen(),
+          ),
         );
       case LoginComFalha(:final falha):
         mostrarAviso(context, falha.mensagem, tipo: TipoAviso.erro);
@@ -43,8 +46,12 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _abrirCadastro() => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => const CadastroScreen()));
+  Future<void> _abrirCadastro() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: 'cadastro'),
+      builder: (_) => const CadastroScreen(),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {

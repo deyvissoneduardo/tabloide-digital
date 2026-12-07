@@ -6,9 +6,11 @@ import 'package:tabloide_core/tabloide_core.dart';
 final _mascara = RegExp('[^0-9a-zA-Z]');
 
 class CadastroController extends ChangeNotifier {
-  CadastroController(this._service);
+  CadastroController(this._service, this._analytics);
 
   final CadastroServiceWeb _service;
+
+  final Analytics _analytics;
 
   CadastroEstado _estado = const CadastroOcioso();
   Map<String, List<String>> _errosDosCampos = const {};
@@ -66,5 +68,8 @@ class CadastroController extends ChangeNotifier {
         if (falha case FalhaApi(:final campos)) _errosDosCampos = campos;
     }
     notifyListeners();
+    if (resultado.isSuccess) {
+      await _analytics.registrarEvento(EventoAnalytics.cadastro);
+    }
   }
 }

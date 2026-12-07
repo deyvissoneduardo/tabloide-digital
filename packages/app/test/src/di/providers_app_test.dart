@@ -35,6 +35,7 @@ void main() {
                 value: ConfiguracaoPaginaRepositoryFake(),
               ),
               Provider<Sessao>.value(value: sessaoDeTeste()),
+              Provider<Analytics>.value(value: AnalyticsFake()),
               ...providersApp(),
             ],
             child: Builder(

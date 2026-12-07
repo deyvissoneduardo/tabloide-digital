@@ -26,6 +26,7 @@ void main() {
     test('Cenário: Dado o controller recém-criado, então está ocioso, sem conta e sem erros', () {
       final controller = CadastroController(
         CadastroServiceApp(CadastroRepositoryFake(), sessaoDeTeste()),
+        AnalyticsFake(),
       );
 
       expect(controller.estado, isA<CadastroOcioso>());
@@ -37,6 +38,7 @@ void main() {
       final repository = CadastroRepositoryFake();
       final controller = CadastroController(
         CadastroServiceApp(repository, sessaoDeTeste()),
+        AnalyticsFake(),
       );
       final estados = <CadastroEstado>[];
       controller.addListener(() => estados.add(controller.estado));
@@ -64,6 +66,7 @@ void main() {
           CadastroRepositoryFake(falhaSimulada: _falhaValidacao),
           sessaoDeTeste(),
         ),
+        AnalyticsFake(),
       );
 
       await _cadastrar(controller);
@@ -100,6 +103,7 @@ void main() {
           ),
           sessaoDeTeste(),
         ),
+        AnalyticsFake(),
       );
 
       await _cadastrar(controller);
@@ -113,6 +117,7 @@ void main() {
           CadastroRepositoryFake(falhaSimulada: _falhaValidacao),
           sessaoDeTeste(),
         ),
+        AnalyticsFake(),
       );
       await _cadastrar(controller);
       var avisos = 0;
@@ -132,6 +137,7 @@ void main() {
           CadastroRepositoryFake(falhaSimulada: const FalhaSemConexao()),
           sessaoDeTeste(),
         ),
+        AnalyticsFake(),
       );
 
       await _cadastrar(controller);
@@ -144,11 +150,13 @@ void main() {
       final repository = CadastroRepositoryFake(falhaSimulada: _falhaValidacao);
       final controller = CadastroController(
         CadastroServiceApp(repository, sessaoDeTeste()),
+        AnalyticsFake(),
       );
       await _cadastrar(controller);
 
       final segunda = CadastroController(
         CadastroServiceApp(CadastroRepositoryFake(), sessaoDeTeste()),
+        AnalyticsFake(),
       );
       await _cadastrar(segunda);
       expect(segunda.erroDoCampo('senha'), isNull);
@@ -162,6 +170,7 @@ void main() {
       final repository = CadastroRepositoryFake();
       final controller = CadastroController(
         CadastroServiceApp(repository, sessaoDeTeste()),
+        AnalyticsFake(),
       );
 
       await Future.wait([_cadastrar(controller), _cadastrar(controller)]);
@@ -173,6 +182,7 @@ void main() {
       final repository = CadastroRepositoryFake();
       final controller = CadastroController(
         CadastroServiceApp(repository, sessaoDeTeste()),
+        AnalyticsFake(),
       );
 
       await controller.cadastrar(

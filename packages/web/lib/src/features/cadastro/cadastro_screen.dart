@@ -71,7 +71,10 @@ class _CadastroScreenState extends State<CadastroScreen> {
     switch (controller.estado) {
       case CadastroConcluido():
         await Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => const InicioSessaoScreen()),
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: 'inicio_sessao'),
+            builder: (_) => const InicioSessaoScreen(),
+          ),
           (_) => false,
         );
       case CadastroComFalha(:final falha):

@@ -27,6 +27,8 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
   Future<void> _abrirFormulario({CategoriaResponse? categoria}) =>
       Navigator.of(context).push(
         MaterialPageRoute<void>(
+          settings: const RouteSettings(name: 'categoria_form'),
+
           builder: (_) => CategoriaFormScreen(
             filialId: widget.filialId,
             categoria: categoria,

@@ -3,7 +3,10 @@ import 'package:tabloide_app/tabloide_app.dart';
 import 'package:tabloide_core/testing.dart';
 
 FiliaisController _controller(FilialRepositoryFake repository) =>
-    FiliaisController(FilialServiceApp(repository, CepRepositoryFake()));
+    FiliaisController(
+      FilialServiceApp(repository, CepRepositoryFake()),
+      AnalyticsFake(),
+    );
 
 void main() {
   group('Funcionalidade: lista e filial em uso no app', () {
@@ -39,7 +42,7 @@ void main() {
       expect(controller.emUso, isNull);
       expect(controller.podeExcluir, isTrue);
 
-      controller.usar(filialFakeBairro);
+      await controller.usar(filialFakeBairro);
       expect(controller.emUso, filialFakeBairro);
     });
 
@@ -48,7 +51,7 @@ void main() {
         FilialRepositoryFake(filiais: [filialFake, filialFakeBairro]),
       );
       await controller.carregar();
-      controller.usar(filialFakeBairro);
+      await controller.usar(filialFakeBairro);
 
       await controller.carregar();
 
@@ -90,7 +93,7 @@ void main() {
         FilialRepositoryFake(filiais: [filialFake, filialFakeBairro]),
       );
       await controller.carregar();
-      controller.usar(filialFake);
+      await controller.usar(filialFake);
       final editada = FilialResponse(
         id: filialFake.id,
         nome: 'Centro Novo',
@@ -127,7 +130,7 @@ void main() {
       );
       final controller = _controller(repository);
       await controller.carregar();
-      controller.usar(filialFake);
+      await controller.usar(filialFake);
 
       final resultado = await controller.excluir(filialFake);
 
@@ -142,7 +145,7 @@ void main() {
         FilialRepositoryFake(filiais: [filialFake, filialFakeBairro]),
       );
       await controller.carregar();
-      controller.usar(filialFake);
+      await controller.usar(filialFake);
 
       await controller.excluir(filialFake);
 
