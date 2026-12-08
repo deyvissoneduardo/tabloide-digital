@@ -1,10 +1,17 @@
 library;
 
+export 'src/analytics/analytics.dart';
+export 'src/analytics/analytics_firebase.dart';
+export 'src/analytics/evento_analytics.dart';
+export 'src/analytics/observador_analytics.dart';
 export 'src/di/providers_core.dart';
 export 'src/either/either.dart';
 export 'src/either/falha.dart';
 export 'src/either/nada.dart';
 export 'src/either/tentar.dart';
+export 'src/erros/erro_api.dart';
+export 'src/erros/registro_erros.dart';
+export 'src/erros/registro_erros_analytics.dart';
 export 'src/features/acessos/models/periodo_acessos.dart';
 export 'src/features/acessos/repositories/acessos_repository.dart';
 export 'src/features/acessos/repositories/acessos_repository_api.dart';

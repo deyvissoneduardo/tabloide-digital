@@ -7,10 +7,14 @@ import 'package:tabloide_core/tabloide_core.dart';
 class EscolherFilialScreen extends StatelessWidget {
   const EscolherFilialScreen({super.key});
 
-  Future<void> _escolher(BuildContext context, FilialResponse filial) {
-    context.read<FiliaisController>().usar(filial);
-    return Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+  Future<void> _escolher(BuildContext context, FilialResponse filial) async {
+    final navegador = Navigator.of(context);
+    await context.read<FiliaisController>().usar(filial);
+    await navegador.pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'home'),
+        builder: (_) => const HomeScreen(),
+      ),
       (_) => false,
     );
   }

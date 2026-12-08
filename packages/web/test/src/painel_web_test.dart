@@ -15,6 +15,7 @@ void main() {
           MultiProvider(
             providers: [
               Provider<Sessao>.value(value: sessaoDeTeste()),
+              Provider<Analytics>.value(value: AnalyticsFake()),
               ChangeNotifierProvider(create: (_) => loginControllerDeTeste()),
               ChangeNotifierProvider(create: (_) => filiaisControllerDeTeste()),
             ],

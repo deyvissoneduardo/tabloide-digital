@@ -38,14 +38,20 @@ List<SingleChildWidget> providersApp() => [
     ),
   ),
   ChangeNotifierProvider<CadastroController>(
-    create: (context) => CadastroController(context.read<CadastroServiceApp>()),
+    create: (context) => CadastroController(
+      context.read<CadastroServiceApp>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<AuthServiceApp>(
     create: (context) =>
         AuthServiceApp(context.read<AuthRepository>(), context.read<Sessao>()),
   ),
   ChangeNotifierProvider<LoginController>(
-    create: (context) => LoginController(context.read<AuthServiceApp>()),
+    create: (context) => LoginController(
+      context.read<AuthServiceApp>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<FilialServiceApp>(
     create: (context) => FilialServiceApp(
@@ -54,10 +60,16 @@ List<SingleChildWidget> providersApp() => [
     ),
   ),
   ChangeNotifierProvider<FiliaisController>(
-    create: (context) => FiliaisController(context.read<FilialServiceApp>()),
+    create: (context) => FiliaisController(
+      context.read<FilialServiceApp>(),
+      context.read<Analytics>(),
+    ),
   ),
   ChangeNotifierProvider<FilialFormController>(
-    create: (context) => FilialFormController(context.read<FilialServiceApp>()),
+    create: (context) => FilialFormController(
+      context.read<FilialServiceApp>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<PerfilServiceApp>(
     create: (context) => PerfilServiceApp(
@@ -76,8 +88,10 @@ List<SingleChildWidget> providersApp() => [
         PanfletosController(context.read<PanfletoServiceApp>()),
   ),
   ChangeNotifierProvider<PanfletoFormController>(
-    create: (context) =>
-        PanfletoFormController(context.read<PanfletoServiceApp>()),
+    create: (context) => PanfletoFormController(
+      context.read<PanfletoServiceApp>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<CategoriaServiceApp>(
     create: (context) =>
@@ -88,8 +102,10 @@ List<SingleChildWidget> providersApp() => [
         CategoriasController(context.read<CategoriaServiceApp>()),
   ),
   ChangeNotifierProvider<CategoriaFormController>(
-    create: (context) =>
-        CategoriaFormController(context.read<CategoriaServiceApp>()),
+    create: (context) => CategoriaFormController(
+      context.read<CategoriaServiceApp>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<ProdutoServiceApp>(
     create: (context) => ProdutoServiceApp(context.read<ProdutoRepository>()),
@@ -98,8 +114,10 @@ List<SingleChildWidget> providersApp() => [
     create: (context) => ProdutosController(context.read<ProdutoServiceApp>()),
   ),
   ChangeNotifierProvider<ProdutoFormController>(
-    create: (context) =>
-        ProdutoFormController(context.read<ProdutoServiceApp>()),
+    create: (context) => ProdutoFormController(
+      context.read<ProdutoServiceApp>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<PaginaServiceApp>(
     create: (context) => PaginaServiceApp(
@@ -110,7 +128,10 @@ List<SingleChildWidget> providersApp() => [
     ),
   ),
   ChangeNotifierProvider<PaginaController>(
-    create: (context) => PaginaController(context.read<PaginaServiceApp>()),
+    create: (context) => PaginaController(
+      context.read<PaginaServiceApp>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<PaginasPublicadasServiceApp>(
     create: (context) => PaginasPublicadasServiceApp(
@@ -124,7 +145,9 @@ List<SingleChildWidget> providersApp() => [
       context.read<PaginasPublicadasServiceApp>(),
     ),
   ),
-  Provider<LinkServiceApp>(create: (_) => LinkServiceApp()),
+  Provider<LinkServiceApp>(
+    create: (context) => LinkServiceApp(analytics: context.read<Analytics>()),
+  ),
   Provider<SeletorPdf>(create: (_) => const SeletorPdf()),
   Provider<ImagePicker>(create: (_) => ImagePicker()),
   Provider<HomeService>(
@@ -134,6 +157,9 @@ List<SingleChildWidget> providersApp() => [
     create: (context) => AcessosServiceApp(context.read<AcessosRepository>()),
   ),
   ChangeNotifierProvider<AcessosController>(
-    create: (context) => AcessosController(context.read<AcessosServiceApp>()),
+    create: (context) => AcessosController(
+      context.read<AcessosServiceApp>(),
+      context.read<Analytics>(),
+    ),
   ),
 ];

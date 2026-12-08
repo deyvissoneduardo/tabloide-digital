@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tabloide_web/tabloide_web.dart';
+import 'package:tabloide_core/testing.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -12,6 +13,7 @@ void main() {
       () async {
         final abertas = <Uri>[];
         final service = LinkServiceWeb(
+          analytics: AnalyticsFake(),
           abrirUrl: (url) async {
             abertas.add(url);
             return true;
@@ -28,6 +30,7 @@ void main() {
       'Cenário: Dado o launcher falhando, quando abro, então devolvo false',
       () async {
         final service = LinkServiceWeb(
+          analytics: AnalyticsFake(),
           abrirUrl: (_) async => throw PlatformException(code: 'x'),
           compartilharNoSistema: (_) async => ShareResult.unavailable,
         );
@@ -51,6 +54,7 @@ void main() {
       );
 
       await LinkServiceWeb(
+        analytics: AnalyticsFake(),
         abrirUrl: (_) async => true,
         compartilharNoSistema: (_) async => ShareResult.unavailable,
       ).copiar('https://tabloide.app/f/k7Qm2xPa');
@@ -61,6 +65,7 @@ void main() {
     test('Cenário: Dado navegador com Web Share, quando compartilho, então o texto vai sem fallback de e-mail e não copio', () async {
       final pedidos = <ShareParams>[];
       final service = LinkServiceWeb(
+        analytics: AnalyticsFake(),
         abrirUrl: (_) async => true,
         compartilharNoSistema: (params) async {
           pedidos.add(params);
@@ -92,6 +97,7 @@ void main() {
             .setMockMethodCallHandler(SystemChannels.platform, null),
       );
       final service = LinkServiceWeb(
+        analytics: AnalyticsFake(),
         abrirUrl: (_) async => true,
         compartilharNoSistema: (_) async =>
             throw Exception('Navigator.canShare() is unavailable'),

@@ -20,6 +20,7 @@ dependencies:
   tabloide_core:
   tabloide_app:
   tabloide_web:
+  firebase_core: ^5.2.0
 
 dev_dependencies:
   flutter_test:

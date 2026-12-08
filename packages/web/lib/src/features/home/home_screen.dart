@@ -32,13 +32,19 @@ class HomeScreen extends StatelessWidget {
     final navegador = Navigator.of(context);
     if (!await _podeSairDaPagina(context)) return;
     await navegador.push(
-      MaterialPageRoute<void>(builder: (_) => const PerfilScreen()),
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'perfil'),
+        builder: (_) => const PerfilScreen(),
+      ),
     );
   }
 
   Future<void> _abrirSuporte(BuildContext context) =>
       Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const SuporteScreen()),
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: 'suporte'),
+          builder: (_) => const SuporteScreen(),
+        ),
       );
 
   @override
@@ -165,10 +171,13 @@ class HomeScreen extends StatelessWidget {
 
   ValueChanged<int> _selecionar(BuildContext context) => (i) async {
     final home = context.read<HomeController>();
+    final analytics = context.read<Analytics>();
     final destino = SecaoPainel.values[i];
     if (destino != SecaoPainel.pagina && !await _podeSairDaPagina(context)) {
       return;
     }
+    if (destino == home.secao) return;
     home.selecionar(destino);
+    await analytics.registrarTela('home_${destino.name}');
   };
 }

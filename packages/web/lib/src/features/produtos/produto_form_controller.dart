@@ -16,9 +16,11 @@ String? _campoDoCodigo(String codigo) => switch (codigo) {
 };
 
 class ProdutoFormController extends ChangeNotifier {
-  ProdutoFormController(this._service);
+  ProdutoFormController(this._service, this._analytics);
 
   final ProdutoServiceWeb _service;
+
+  final Analytics _analytics;
 
   ProdutoFormEstado _estado = const ProdutoFormOcioso();
   Map<String, List<String>> _errosDosCampos = const {};
@@ -102,6 +104,12 @@ class ProdutoFormController extends ChangeNotifier {
         }
     }
     notifyListeners();
+    if (resultado.isSuccess) {
+      await _analytics.registrarEvento(
+        EventoAnalytics.produtoSalvo,
+        parametros: {'modo': ModoFormulario.de(editando: produto != null).name},
+      );
+    }
   }
 
   Future<Either<Falha, ProdutoResponse>> _editar(

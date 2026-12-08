@@ -38,14 +38,20 @@ List<SingleChildWidget> providersWeb() => [
     ),
   ),
   ChangeNotifierProvider<CadastroController>(
-    create: (context) => CadastroController(context.read<CadastroServiceWeb>()),
+    create: (context) => CadastroController(
+      context.read<CadastroServiceWeb>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<AuthServiceWeb>(
     create: (context) =>
         AuthServiceWeb(context.read<AuthRepository>(), context.read<Sessao>()),
   ),
   ChangeNotifierProvider<LoginController>(
-    create: (context) => LoginController(context.read<AuthServiceWeb>()),
+    create: (context) => LoginController(
+      context.read<AuthServiceWeb>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<FilialServiceWeb>(
     create: (context) => FilialServiceWeb(
@@ -54,10 +60,16 @@ List<SingleChildWidget> providersWeb() => [
     ),
   ),
   ChangeNotifierProvider<FiliaisController>(
-    create: (context) => FiliaisController(context.read<FilialServiceWeb>()),
+    create: (context) => FiliaisController(
+      context.read<FilialServiceWeb>(),
+      context.read<Analytics>(),
+    ),
   ),
   ChangeNotifierProvider<FilialFormController>(
-    create: (context) => FilialFormController(context.read<FilialServiceWeb>()),
+    create: (context) => FilialFormController(
+      context.read<FilialServiceWeb>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<PerfilServiceWeb>(
     create: (context) => PerfilServiceWeb(
@@ -76,8 +88,10 @@ List<SingleChildWidget> providersWeb() => [
         PanfletosController(context.read<PanfletoServiceWeb>()),
   ),
   ChangeNotifierProvider<PanfletoFormController>(
-    create: (context) =>
-        PanfletoFormController(context.read<PanfletoServiceWeb>()),
+    create: (context) => PanfletoFormController(
+      context.read<PanfletoServiceWeb>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<CategoriaServiceWeb>(
     create: (context) =>
@@ -88,8 +102,10 @@ List<SingleChildWidget> providersWeb() => [
         CategoriasController(context.read<CategoriaServiceWeb>()),
   ),
   ChangeNotifierProvider<CategoriaFormController>(
-    create: (context) =>
-        CategoriaFormController(context.read<CategoriaServiceWeb>()),
+    create: (context) => CategoriaFormController(
+      context.read<CategoriaServiceWeb>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<ProdutoServiceWeb>(
     create: (context) => ProdutoServiceWeb(context.read<ProdutoRepository>()),
@@ -98,8 +114,10 @@ List<SingleChildWidget> providersWeb() => [
     create: (context) => ProdutosController(context.read<ProdutoServiceWeb>()),
   ),
   ChangeNotifierProvider<ProdutoFormController>(
-    create: (context) =>
-        ProdutoFormController(context.read<ProdutoServiceWeb>()),
+    create: (context) => ProdutoFormController(
+      context.read<ProdutoServiceWeb>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<PaginaServiceWeb>(
     create: (context) => PaginaServiceWeb(
@@ -110,7 +128,10 @@ List<SingleChildWidget> providersWeb() => [
     ),
   ),
   ChangeNotifierProvider<PaginaController>(
-    create: (context) => PaginaController(context.read<PaginaServiceWeb>()),
+    create: (context) => PaginaController(
+      context.read<PaginaServiceWeb>(),
+      context.read<Analytics>(),
+    ),
   ),
   Provider<PaginasPublicadasServiceWeb>(
     create: (context) => PaginasPublicadasServiceWeb(
@@ -124,7 +145,9 @@ List<SingleChildWidget> providersWeb() => [
       context.read<PaginasPublicadasServiceWeb>(),
     ),
   ),
-  Provider<LinkServiceWeb>(create: (_) => LinkServiceWeb()),
+  Provider<LinkServiceWeb>(
+    create: (context) => LinkServiceWeb(analytics: context.read<Analytics>()),
+  ),
   Provider<SeletorPdf>(create: (_) => const SeletorPdf()),
   Provider<ImagePicker>(create: (_) => ImagePicker()),
   Provider<HomeService>(
@@ -134,6 +157,9 @@ List<SingleChildWidget> providersWeb() => [
     create: (context) => AcessosServiceWeb(context.read<AcessosRepository>()),
   ),
   ChangeNotifierProvider<AcessosController>(
-    create: (context) => AcessosController(context.read<AcessosServiceWeb>()),
+    create: (context) => AcessosController(
+      context.read<AcessosServiceWeb>(),
+      context.read<Analytics>(),
+    ),
   ),
 ];

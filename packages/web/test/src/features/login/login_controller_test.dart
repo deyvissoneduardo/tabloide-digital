@@ -9,6 +9,7 @@ void main() {
       () {
         final controller = LoginController(
           AuthServiceWeb(AuthRepositoryFake(), sessaoDeTeste()),
+          AnalyticsFake(),
         );
 
         expect(controller.estado, isA<LoginOcioso>());
@@ -20,6 +21,7 @@ void main() {
       final repository = AuthRepositoryFake();
       final controller = LoginController(
         AuthServiceWeb(repository, sessaoDeTeste()),
+        AnalyticsFake(),
       );
       final estados = <LoginEstado>[];
       controller.addListener(() => estados.add(controller.estado));
@@ -46,6 +48,7 @@ void main() {
           AuthRepositoryFake(falhaSimulada: falha),
           sessaoDeTeste(),
         ),
+        AnalyticsFake(),
       );
 
       await controller.entrar(email: 'a@b.com', senha: 'errada');
@@ -61,6 +64,7 @@ void main() {
       final repository = AuthRepositoryFake();
       final controller = LoginController(
         AuthServiceWeb(repository, sessaoDeTeste()),
+        AnalyticsFake(),
       );
 
       await Future.wait([

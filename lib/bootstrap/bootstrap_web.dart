@@ -13,3 +13,6 @@ Widget bootstrap({required String baseUrl}) {
     child: const PainelWeb(),
   );
 }
+
+/// Na web não há Crashlytics: erros de API vão como `erro_api` no Analytics.
+Future<void> prepararPlataforma() async {}

@@ -6,9 +6,11 @@ import 'package:tabloide_web/src/features/filiais/services/filial_service_web.da
 final _naoDigito = RegExp(r'\D');
 
 class FilialFormController extends ChangeNotifier {
-  FilialFormController(this._service);
+  FilialFormController(this._service, this._analytics);
 
   final FilialServiceWeb _service;
+
+  final Analytics _analytics;
 
   FilialFormEstado _estado = const FilialFormOcioso();
   Map<String, List<String>> _errosDosCampos = const {};
@@ -103,5 +105,11 @@ class FilialFormController extends ChangeNotifier {
         }
     }
     notifyListeners();
+    if (resultado.isSuccess) {
+      await _analytics.registrarEvento(
+        EventoAnalytics.filialSalva,
+        parametros: {'modo': ModoFormulario.de(editando: id != null).name},
+      );
+    }
   }
 }

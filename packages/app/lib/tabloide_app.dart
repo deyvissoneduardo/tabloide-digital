@@ -3,6 +3,7 @@ library;
 export 'package:tabloide_core/tabloide_core.dart';
 
 export 'src/di/providers_app.dart';
+export 'src/erros/registro_erros_crashlytics.dart';
 export 'src/features/acessos/acessos_controller.dart';
 export 'src/features/acessos/acessos_estado.dart';
 export 'src/features/acessos/services/acessos_service_app.dart';

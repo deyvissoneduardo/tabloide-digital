@@ -37,11 +37,15 @@ class _SecaoProdutosState extends State<SecaoProdutos> {
     ]);
   }
 
-  Future<void> _abrir(Widget tela) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => tela));
+  Future<void> _abrir(String nome, Widget tela) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: RouteSettings(name: nome),
+      builder: (_) => tela,
+    ),
+  );
 
   Future<void> _abrirCategorias(FilialResponse filial) async {
-    await _abrir(CategoriasScreen(filialId: filial.id));
+    await _abrir('categorias', CategoriasScreen(filialId: filial.id));
     if (!mounted) return;
     await context.read<ProdutosController>().carregar(filial.id);
   }
@@ -53,7 +57,10 @@ class _SecaoProdutosState extends State<SecaoProdutos> {
   ) async {
     switch (acao) {
       case AcaoProduto.editar:
-        await _abrir(ProdutoFormScreen(filialId: filial.id, produto: produto));
+        await _abrir(
+          'produto_form',
+          ProdutoFormScreen(filialId: filial.id, produto: produto),
+        );
       case AcaoProduto.excluir:
         await _excluir(produto);
     }
@@ -121,7 +128,10 @@ class _SecaoProdutosState extends State<SecaoProdutos> {
           titulo: 'Crie a primeira categoria',
           mensagem: 'Todo produto fica em uma categoria, como "Mercearia" ou "Bebidas".',
           rotuloAcao: 'Nova categoria',
-          aoAgir: () => _abrir(CategoriaFormScreen(filialId: filial.id)),
+          aoAgir: () => _abrir(
+            'categoria_form',
+            CategoriaFormScreen(filialId: filial.id),
+          ),
         ),
       (ProdutosCarregados(:final produtos), CategoriasCarregadas())
           when produtos.isEmpty =>
@@ -138,7 +148,10 @@ class _SecaoProdutosState extends State<SecaoProdutos> {
                 titulo: 'Nenhum produto na filial ${filial.nome}',
                 mensagem: 'Cadastre as ofertas para elas aparecerem na página da filial.',
                 rotuloAcao: 'Novo produto',
-                aoAgir: () => _abrir(ProdutoFormScreen(filialId: filial.id)),
+                aoAgir: () => _abrir(
+                  'produto_form',
+                  ProdutoFormScreen(filialId: filial.id),
+                ),
               ),
             ),
           ],
@@ -148,7 +161,8 @@ class _SecaoProdutosState extends State<SecaoProdutos> {
         children: [
           AppBotaoPrincipal(
             rotulo: 'Novo produto',
-            aoPressionar: () => _abrir(ProdutoFormScreen(filialId: filial.id)),
+            aoPressionar: () =>
+                _abrir('produto_form', ProdutoFormScreen(filialId: filial.id)),
           ),
           const SizedBox(height: AppEspacamentos.sm),
           botaoCategorias,
@@ -162,6 +176,7 @@ class _SecaoProdutosState extends State<SecaoProdutos> {
                 produto: produto,
                 aoTocar: produto.vigencia.editavel
                     ? () => _abrir(
+                        'produto_form',
                         ProdutoFormScreen(
                           filialId: filial.id,
                           produto: produto,

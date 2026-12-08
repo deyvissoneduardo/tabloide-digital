@@ -87,7 +87,7 @@ void main() {
         repository: FilialRepositoryFake(filiais: filiais ?? [filialFake]),
       );
       await tester.runAsync(controller.carregar);
-      controller.usar(controller.filiais.first);
+      await controller.usar(controller.filiais.first);
       await tester.pumpWidget(
         montarTela(
           const HomeScreen(),
@@ -296,7 +296,7 @@ void main() {
         );
         expect(estrutura.obtidas, [filialFake.id]);
 
-        filiais.usar(filialFakeBairro);
+        await filiais.usar(filialFakeBairro);
         await tester.pumpAndSettle();
 
         expect(estrutura.obtidas, [filialFake.id, filialFakeBairro.id]);

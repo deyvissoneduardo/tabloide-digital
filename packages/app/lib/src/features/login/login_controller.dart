@@ -4,9 +4,11 @@ import 'package:tabloide_app/src/features/login/services/auth_service_app.dart';
 import 'package:tabloide_core/tabloide_core.dart';
 
 class LoginController extends ChangeNotifier {
-  LoginController(this._service);
+  LoginController(this._service, this._analytics);
 
   final AuthServiceApp _service;
+
+  final Analytics _analytics;
 
   LoginEstado _estado = const LoginOcioso();
 
@@ -29,11 +31,15 @@ class LoginController extends ChangeNotifier {
       Failure(:final falha) => LoginComFalha(falha),
     };
     notifyListeners();
+    if (resultado.isSuccess) {
+      await _analytics.registrarEvento(EventoAnalytics.login);
+    }
   }
 
   Future<void> sair() async {
     await _service.sair();
     _estado = const LoginOcioso();
     notifyListeners();
+    await _analytics.registrarEvento(EventoAnalytics.logout);
   }
 }

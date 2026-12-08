@@ -37,6 +37,7 @@ void main() {
       () {
         final controller = FilialFormController(
           FilialServiceApp(FilialRepositoryFake(), CepRepositoryFake()),
+          AnalyticsFake(),
         );
 
         expect(controller.estado, isA<FilialFormOcioso>());
@@ -48,6 +49,7 @@ void main() {
       final repository = FilialRepositoryFake();
       final controller = FilialFormController(
         FilialServiceApp(repository, CepRepositoryFake()),
+        AnalyticsFake(),
       );
       final estados = <FilialFormEstado>[];
       controller.addListener(() => estados.add(controller.estado));
@@ -71,6 +73,7 @@ void main() {
         final repository = FilialRepositoryFake(filiais: [filialFake]);
         final controller = FilialFormController(
           FilialServiceApp(repository, CepRepositoryFake()),
+          AnalyticsFake(),
         );
 
         await _salvar(controller, id: filialFake.id);
@@ -91,6 +94,7 @@ void main() {
           final repository = FilialRepositoryFake();
           final controller = FilialFormController(
             FilialServiceApp(repository, CepRepositoryFake()),
+            AnalyticsFake(),
           );
 
           await _salvar(controller, cep: cep);
@@ -104,6 +108,7 @@ void main() {
       final repository = FilialRepositoryFake();
       final controller = FilialFormController(
         FilialServiceApp(repository, CepRepositoryFake()),
+        AnalyticsFake(),
       );
 
       await _salvar(controller, complemento: '  ');
@@ -126,6 +131,7 @@ void main() {
           FilialRepositoryFake(falhaSimulada: falha),
           CepRepositoryFake(),
         ),
+        AnalyticsFake(),
       );
 
       await _salvar(controller);
@@ -153,6 +159,7 @@ void main() {
       final repository = FilialRepositoryFake();
       final controller = FilialFormController(
         FilialServiceApp(repository, CepRepositoryFake()),
+        AnalyticsFake(),
       );
 
       await Future.wait([_salvar(controller), _salvar(controller)]);
@@ -171,6 +178,7 @@ void main() {
           final repository = FilialRepositoryFake();
           final controller = FilialFormController(
             FilialServiceApp(repository, CepRepositoryFake()),
+            AnalyticsFake(),
           );
 
           await _salvar(controller, uf: uf);
@@ -184,6 +192,7 @@ void main() {
       final cep = CepRepositoryFake();
       final controller = FilialFormController(
         FilialServiceApp(FilialRepositoryFake(), cep),
+        AnalyticsFake(),
       );
       final buscando = <bool>[];
       controller.addListener(() => buscando.add(controller.buscandoCep));
@@ -198,6 +207,7 @@ void main() {
     test('Cenário: Dado um CEP inexistente, quando busco, então o erro vai para o campo CEP', () async {
       final controller = FilialFormController(
         FilialServiceApp(FilialRepositoryFake(), CepRepositoryFake()),
+        AnalyticsFake(),
       );
 
       await controller.buscarCep('99999999');
@@ -211,6 +221,7 @@ void main() {
           FilialRepositoryFake(),
           CepRepositoryFake(falhaSimulada: const FalhaSemConexao()),
         ),
+        AnalyticsFake(),
       );
 
       final resultado = await controller.buscarCep('01001000');

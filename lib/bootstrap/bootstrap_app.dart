@@ -7,6 +7,9 @@ Widget bootstrap({required String baseUrl}) =>
       providers: providersCore(
         baseUrl: baseUrl,
         servicos: providersApp(),
+        registroErros: RegistroErrosCrashlytics(),
       ),
       child: const PainelApp(),
     );
+
+Future<void> prepararPlataforma() => configurarCrashlytics();

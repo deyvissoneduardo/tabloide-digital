@@ -4,9 +4,11 @@ import 'package:tabloide_web/src/features/categorias/services/categoria_service_
 import 'package:tabloide_core/tabloide_core.dart';
 
 class CategoriaFormController extends ChangeNotifier {
-  CategoriaFormController(this._service);
+  CategoriaFormController(this._service, this._analytics);
 
   final CategoriaServiceWeb _service;
+
+  final Analytics _analytics;
 
   CategoriaFormEstado _estado = const CategoriaFormOcioso();
   String? _erroNome;
@@ -56,5 +58,13 @@ class CategoriaFormController extends ChangeNotifier {
         };
     }
     notifyListeners();
+    if (resultado.isSuccess) {
+      await _analytics.registrarEvento(
+        EventoAnalytics.categoriaSalva,
+        parametros: {
+          'modo': ModoFormulario.de(editando: categoria != null).name,
+        },
+      );
+    }
   }
 }

@@ -14,6 +14,10 @@ void main() {
         expect(find.byType(PainelApp), findsOneWidget);
         final contexto = tester.element(find.byType(LoginScreen));
         expect(contexto.read<RestClient>(), isA<RestClient>());
+        expect(
+          contexto.read<RegistroErros>(),
+          isA<RegistroErrosCrashlytics>(),
+        );
         expect(contexto.read<AuthRepository>(), isA<AuthRepositoryApi>());
         expect(contexto.read<AuthServiceApp>(), isA<AuthServiceApp>());
         expect(contexto.read<LoginController>().estado, isA<LoginOcioso>());

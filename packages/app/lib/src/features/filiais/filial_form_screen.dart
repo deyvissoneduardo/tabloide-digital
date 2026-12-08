@@ -154,7 +154,10 @@ class _FilialFormScreenState extends State<FilialFormScreen> {
         context.read<FiliaisController>().salva(filial);
         if (widget.obrigatoria) {
           await Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: 'home'),
+              builder: (_) => const HomeScreen(),
+            ),
             (_) => false,
           );
           return;

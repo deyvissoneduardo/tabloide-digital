@@ -140,7 +140,10 @@ void main() {
 
     test('Cenário: Dado duas trocas rápidas de período, quando a resposta antiga chega por último, então ela é descartada', () async {
       final controlado = _RepositoryControlado();
-      final controller = AcessosController(AcessosServiceApp(controlado));
+      final controller = AcessosController(
+        AcessosServiceApp(controlado),
+        AnalyticsFake(),
+      );
       final primeira = controller.filiaisMudaram(['f1', 'f2']);
       final segunda = controller.mudarPeriodo(const PeriodoPredefinido(7));
 
@@ -161,7 +164,10 @@ void main() {
 
     test('Cenário: Dado o resumo carregado, quando recarrego pelo filtro, então mantenho o resultado anterior e marco "recarregando"', () async {
       final controlado = _RepositoryControlado();
-      final controller = AcessosController(AcessosServiceApp(controlado));
+      final controller = AcessosController(
+        AcessosServiceApp(controlado),
+        AnalyticsFake(),
+      );
       final primeira = controller.filiaisMudaram(['f1', 'f2']);
       controlado.resumos[0].complete(Success(resumoAcessosFake));
       await primeira;

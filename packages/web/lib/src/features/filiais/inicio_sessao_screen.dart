@@ -36,15 +36,17 @@ class _InicioSessaoScreenState extends State<InicioSessaoScreen> {
     }
     if (!mounted) return;
     if (sessao.ativa && filiais.estado is FiliaisComFalha) return;
+    final (nome, tela) = !sessao.ativa
+        ? ('login', const LoginScreen())
+        : filiais.filiais.isEmpty
+        ? ('filial_form', const FilialFormScreen(obrigatoria: true))
+        : filiais.emUso == null
+        ? ('escolher_filial', const EscolherFilialScreen())
+        : ('home', const HomeScreen());
     await navegador.pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => !sessao.ativa
-            ? const LoginScreen()
-            : filiais.filiais.isEmpty
-            ? const FilialFormScreen(obrigatoria: true)
-            : filiais.emUso == null
-            ? const EscolherFilialScreen()
-            : const HomeScreen(),
+        settings: RouteSettings(name: nome),
+        builder: (_) => tela,
       ),
     );
   }
