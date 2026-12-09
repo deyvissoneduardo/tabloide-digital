@@ -71,33 +71,48 @@ const _diasFake = [
   88, 52, 47, 58, 63, 91, 110, 76, 49, 44,
 ];
 
+const _cliquesFake = [
+  2, 1, 3, 2, 4, 6, 5, 1, 0, 2, //
+  3, 4, 7, 5, 1, 2, 4, 6, 7, 9, //
+  6, 3, 2, 3, 4, 7, 8, 5, 2, 1,
+];
+
 final resumoAcessosFake = ResumoAcessosResponse(
   inicio: DateTime(2026, 10, 11),
   fim: DateTime(2026, 11, 9),
   total: 1925,
+  cliquesWhatsapp: 115,
+  taxaCliqueWhatsapp: 6,
   porFilial: [
     AcessosFilialResponse(
       filialId: filialFake.id,
       nome: filialFake.nome,
       excluida: false,
       total: 1265,
+      cliquesWhatsapp: 80,
     ),
     AcessosFilialResponse(
       filialId: filialFakeBairro.id,
       nome: filialFakeBairro.nome,
       excluida: false,
       total: 610,
+      cliquesWhatsapp: 32,
     ),
     const AcessosFilialResponse(
       filialId: '0192f0b4-7d3f-7c21-8e4b-2d3e4f5a6b09',
       nome: 'Loja antiga',
       excluida: true,
       total: 50,
+      cliquesWhatsapp: 3,
     ),
   ],
   porDia: [
     for (final (i, total) in _diasFake.indexed)
-      AcessosDiaResponse(data: DateTime(2026, 10, 11 + i), total: total),
+      AcessosDiaResponse(
+        data: DateTime(2026, 10, 11 + i),
+        total: total,
+        cliquesWhatsapp: _cliquesFake[i],
+      ),
   ],
   iniciosPanfleto: [
     InicioPanfletoResponse(
@@ -131,6 +146,29 @@ final resumoAcessosPoucosFake = ResumoAcessosResponse(
   ],
   iniciosPanfleto: const [],
   pico: const PicoAcessosResponse(disponivel: false, minimo: 100),
+);
+
+/// Resumo de um lojista que ainda não cadastrou WhatsApp em nenhuma filial.
+final resumoAcessosSemCliquesFake = ResumoAcessosResponse(
+  inicio: resumoAcessosFake.inicio,
+  fim: resumoAcessosFake.fim,
+  total: resumoAcessosFake.total,
+  taxaCliqueWhatsapp: 0,
+  porFilial: [
+    for (final filial in resumoAcessosFake.porFilial)
+      AcessosFilialResponse(
+        filialId: filial.filialId,
+        nome: filial.nome,
+        excluida: filial.excluida,
+        total: filial.total,
+      ),
+  ],
+  porDia: [
+    for (final dia in resumoAcessosFake.porDia)
+      AcessosDiaResponse(data: dia.data, total: dia.total),
+  ],
+  iniciosPanfleto: resumoAcessosFake.iniciosPanfleto,
+  pico: resumoAcessosFake.pico,
 );
 
 final resumoAcessosVazioFake = ResumoAcessosResponse(

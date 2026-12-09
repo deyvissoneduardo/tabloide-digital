@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tabloide_core/tabloide_core.dart';
@@ -163,6 +164,145 @@ void main() {
 
         expect(find.text('1.234'), findsOneWidget);
         expect(find.text('acessos em 09/11'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado uma taxa já formatada, então o indicador mostra o texto como veio',
+      (tester) async {
+        await tester.pumpWidget(
+          montarComMarca(
+            const Column(
+              children: [
+                AppIndicadorNumero.texto(
+                  rotulo: 'Taxa de clique',
+                  texto: '5,0%',
+                ),
+                AppIndicadorNumero.texto(rotulo: 'Sem dado', texto: '—'),
+              ],
+            ),
+          ),
+        );
+
+        expect(find.text('5,0%'), findsOneWidget);
+        expect(find.text('—'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado cliques no período e a série ligada, então o gráfico desenha as duas linhas, a legenda e anuncia os cliques (RN65)',
+      (tester) async {
+        final semantica = tester.ensureSemantics();
+        await tester.pumpWidget(
+          montarComMarca(
+            AppGraficoAcessosDia(
+              dias: resumoAcessosFake.porDia,
+              marcadores: const [],
+              mostrarCliques: true,
+            ),
+          ),
+        );
+
+        expect(
+          find.bySemanticsLabel(
+            'Acessos por dia, total 1.925, maior dia 30/10 com 120, '
+            'cliques no WhatsApp 115',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Acessos'), findsOneWidget);
+        expect(find.text('Cliques no WhatsApp'), findsOneWidget);
+        expect(
+          tester.widget<LineChart>(find.byType(LineChart)).data.lineBarsData,
+          hasLength(2),
+        );
+        semantica.dispose();
+      },
+    );
+
+    for (final (caso, dias, mostrar) in [
+      ('a série desligada', resumoAcessosFake.porDia, false),
+      ('nenhum clique no período', resumoAcessosSemCliquesFake.porDia, true),
+    ]) {
+      testWidgets(
+        'Cenário: Dado $caso, então o gráfico desenha só os acessos, sem legenda de cliques',
+        (tester) async {
+          await tester.pumpWidget(
+            montarComMarca(
+              AppGraficoAcessosDia(
+                dias: dias,
+                marcadores: const [],
+                mostrarCliques: mostrar,
+              ),
+            ),
+          );
+
+          expect(find.text('Cliques no WhatsApp'), findsNothing);
+          expect(
+            tester.widget<LineChart>(find.byType(LineChart)).data.lineBarsData,
+            hasLength(1),
+          );
+        },
+      );
+    }
+
+    testWidgets(
+      'Cenário: Dado só um dia com cliques e a série ligada, então o número escrito vem com os cliques',
+      (tester) async {
+        await tester.pumpWidget(
+          montarComMarca(
+            AppGraficoAcessosDia(
+              dias: [
+                AcessosDiaResponse(
+                  data: DateTime(2026, 11, 9),
+                  total: 40,
+                  cliquesWhatsapp: 1,
+                ),
+              ],
+              marcadores: const [],
+              mostrarCliques: true,
+            ),
+          ),
+        );
+
+        expect(find.text('1 clique no WhatsApp'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado o ranking com cliques ligados, então cada filial mostra acessos e cliques (RN65)',
+      (tester) async {
+        await tester.pumpWidget(
+          montarComMarca(
+            AppRankingFiliais(
+              filiais: resumoAcessosFake.porFilial,
+              mostrarCliques: true,
+            ),
+          ),
+        );
+
+        expect(
+          find.text('1.265 acessos · 80 cliques no WhatsApp'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('610 acessos · 32 cliques no WhatsApp'),
+          findsOneWidget,
+        );
+        expect(find.text('50 acessos · 3 cliques no WhatsApp'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado o ranking sem cliques ligados, então nenhuma linha fala de WhatsApp',
+      (tester) async {
+        await tester.pumpWidget(
+          montarComMarca(
+            AppRankingFiliais(filiais: resumoAcessosFake.porFilial),
+          ),
+        );
+
+        expect(find.textContaining('WhatsApp'), findsNothing);
       },
     );
 

@@ -6,13 +6,23 @@ class AppIndicadorNumero extends StatelessWidget {
   const AppIndicadorNumero({
     super.key,
     required this.rotulo,
-    required this.valor,
+    required int this.valor,
     this.apoio,
-  });
+  }) : _texto = null;
+
+  /// Valor já formatado, como uma taxa ("5,0%") ou "—" sem dado.
+  const AppIndicadorNumero.texto({
+    super.key,
+    required this.rotulo,
+    required String this._texto,
+    this.apoio,
+  }) : valor = null;
 
   final String rotulo;
 
-  final int valor;
+  final int? valor;
+
+  final String? _texto;
 
   final String? apoio;
 
@@ -31,7 +41,7 @@ class AppIndicadorNumero extends StatelessWidget {
             Text(rotulo, style: tema.textTheme.titleSmall),
             const SizedBox(height: AppEspacamentos.xs),
             Text(
-              formatarInteiro(valor),
+              _texto ?? formatarInteiro(valor ?? 0),
               style: tema.textTheme.headlineSmall?.copyWith(
                 color: tema.colorScheme.primary,
               ),

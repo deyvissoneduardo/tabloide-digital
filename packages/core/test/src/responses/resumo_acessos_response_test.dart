@@ -27,6 +27,52 @@ Map<String, Object?> corpoResumoAcessos({Object? pico}) => {
 
 void main() {
   group('Funcionalidade: ler o resumo de acessos', () {
+    test('Cenário: Dado o corpo com cliques no WhatsApp, quando leio, então guardo os cliques do total, de cada filial e de cada dia (RN65)', () {
+      final corpo = corpoResumoAcessos()
+        ..['cliquesWhatsapp'] = 52
+        ..['taxaCliqueWhatsapp'] = 4.2
+        ..['porFilial'] = [
+          {
+            'filialId': 'f1',
+            'nome': 'Centro',
+            'excluida': false,
+            'total': 1210,
+            'cliquesWhatsapp': 40,
+          },
+        ]
+        ..['porDia'] = [
+          {'data': '2026-10-11', 'total': 41, 'cliquesWhatsapp': 2},
+        ];
+
+      final resumo = ResumoAcessosResponse.fromJson(corpo);
+
+      expect(resumo.cliquesWhatsapp, 52);
+      expect(resumo.taxaCliqueWhatsapp, 4.2);
+      expect(resumo.porFilial.single.cliquesWhatsapp, 40);
+      expect(resumo.porDia.single.cliquesWhatsapp, 2);
+    });
+
+    test('Cenário: Dado uma taxa inteira ou nula, quando leio, então a taxa vira double ou fica nula', () {
+      final inteira = ResumoAcessosResponse.fromJson(
+        corpoResumoAcessos()..['taxaCliqueWhatsapp'] = 150,
+      );
+      final nula = ResumoAcessosResponse.fromJson(
+        corpoResumoAcessos()..['taxaCliqueWhatsapp'] = null,
+      );
+
+      expect(inteira.taxaCliqueWhatsapp, 150.0);
+      expect(nula.taxaCliqueWhatsapp, isNull);
+    });
+
+    test('Cenário: Dado uma API antiga sem os campos de cliques, quando leio, então os cliques valem 0 e a taxa fica nula', () {
+      final resumo = ResumoAcessosResponse.fromJson(corpoResumoAcessos());
+
+      expect(resumo.cliquesWhatsapp, 0);
+      expect(resumo.taxaCliqueWhatsapp, isNull);
+      expect(resumo.porFilial.map((f) => f.cliquesWhatsapp), [0, 0]);
+      expect(resumo.porDia.map((d) => d.cliquesWhatsapp), [0, 0]);
+    });
+
     test('Cenário: Dado o corpo 200 da API, quando leio, então todos os campos viram tipos do Dart', () {
       final resumo = ResumoAcessosResponse.fromJson(corpoResumoAcessos());
 

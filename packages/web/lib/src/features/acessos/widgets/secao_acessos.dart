@@ -65,7 +65,11 @@ class SecaoAcessos extends StatelessWidget {
                   'aqui.',
             ),
           ResumoAcessosCarregado(:final resumo, :final periodo) =>
-            _ConteudoAcessos(resumo: resumo, periodo: periodo),
+            _ConteudoAcessos(
+              resumo: resumo,
+              periodo: periodo,
+              mostrarCliques: controller.mostrarCliquesWhatsapp,
+            ),
         },
       ],
     );
@@ -73,15 +77,24 @@ class SecaoAcessos extends StatelessWidget {
 }
 
 class _ConteudoAcessos extends StatelessWidget {
-  const _ConteudoAcessos({required this.resumo, required this.periodo});
+  const _ConteudoAcessos({
+    required this.resumo,
+    required this.periodo,
+    required this.mostrarCliques,
+  });
 
   final ResumoAcessosResponse resumo;
 
   final PeriodoAcessos periodo;
 
+  final bool mostrarCliques;
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final suave = tema.textTheme.bodySmall?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
     final comRanking = resumo.porFilial.length >= 2;
     final pico = _Cartao(child: BlocoPico(pico: resumo.pico));
     final ranking = _Cartao(
@@ -90,7 +103,10 @@ class _ConteudoAcessos extends StatelessWidget {
         spacing: AppEspacamentos.md,
         children: [
           Text('Acessos por filial', style: tema.textTheme.titleSmall),
-          AppRankingFiliais(filiais: resumo.porFilial),
+          AppRankingFiliais(
+            filiais: resumo.porFilial,
+            mostrarCliques: mostrarCliques,
+          ),
         ],
       ),
     );
@@ -110,6 +126,40 @@ class _ConteudoAcessos extends StatelessWidget {
               '${DataDia.curta(inicio)} a ${DataDia.curta(fim)}',
           },
         ),
+        if (mostrarCliques) ...[
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppEspacamentos.sm,
+              children: [
+                Expanded(
+                  child: AppIndicadorNumero(
+                    rotulo: 'Cliques no WhatsApp',
+                    valor: resumo.cliquesWhatsapp,
+                  ),
+                ),
+                Expanded(
+                  child: AppIndicadorNumero.texto(
+                    rotulo: 'Taxa de clique',
+                    texto: switch (resumo.taxaCliqueWhatsapp) {
+                      final taxa? => '${formatarDecimal(taxa)}%',
+                      null => '—',
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            'Cada toque no botão de WhatsApp da página conta. Um mesmo '
+            'acesso pode gerar mais de um clique.',
+            style: suave,
+          ),
+        ] else
+          Text(
+            'Cadastre o WhatsApp de uma filial para ver os cliques.',
+            style: suave,
+          ),
         _Cartao(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,6 +171,7 @@ class _ConteudoAcessos extends StatelessWidget {
                 marcadores: [
                   for (final inicio in resumo.iniciosPanfleto) inicio.data,
                 ],
+                mostrarCliques: mostrarCliques,
               ),
             ],
           ),

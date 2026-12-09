@@ -16,6 +16,7 @@ class AcessosController extends ChangeNotifier {
   ResumoAcessosEstado _resumo = const ResumoAcessosCarregando();
   PanfletosAcessosEstado _panfletos = const PanfletosAcessosOcioso();
   bool _recarregando = false;
+  bool _algumaFilialComWhatsapp = false;
   Object? _pedido;
 
   PeriodoAcessos get periodo => _periodo;
@@ -27,6 +28,15 @@ class AcessosController extends ChangeNotifier {
   PanfletosAcessosEstado get panfletos => _panfletos;
 
   bool get recarregando => _recarregando;
+
+  /// Cliques no WhatsApp só fazem sentido para quem usa a função: alguma
+  /// filial ativa com número, ou cliques no período (D10).
+  bool get mostrarCliquesWhatsapp =>
+      _algumaFilialComWhatsapp ||
+      switch (_resumo) {
+        ResumoAcessosCarregado(:final resumo) => resumo.cliquesWhatsapp > 0,
+        _ => false,
+      };
 
   String? get filialDosPanfletos =>
       _filialId ?? (_filiais.length == 1 ? _filiais.single : null);
@@ -89,6 +99,12 @@ class AcessosController extends ChangeNotifier {
         'escopo': filialId == null ? 'todas' : 'uma',
       },
     );
+  }
+
+  void whatsappDasFiliaisMudou({required bool algumaComWhatsapp}) {
+    if (algumaComWhatsapp == _algumaFilialComWhatsapp) return;
+    _algumaFilialComWhatsapp = algumaComWhatsapp;
+    notifyListeners();
   }
 
   Future<void> filiaisMudaram(List<String> filialIds) async {

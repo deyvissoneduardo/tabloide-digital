@@ -6,9 +6,17 @@ import 'package:tabloide_core/src/theme/app_raios.dart';
 import 'package:tabloide_core/src/utils/formatar_numero.dart';
 
 class AppRankingFiliais extends StatelessWidget {
-  const AppRankingFiliais({super.key, required this.filiais});
+  const AppRankingFiliais({
+    super.key,
+    required this.filiais,
+    this.mostrarCliques = false,
+  });
 
   final List<AcessosFilialResponse> filiais;
+
+  /// Mostra os cliques no WhatsApp de cada filial (RN65). A ordem e a barra
+  /// continuam pelos acessos.
+  final bool mostrarCliques;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +30,8 @@ class AppRankingFiliais extends StatelessWidget {
           Semantics(
             label:
                 '${filial.nome}${filial.excluida ? ', filial excluída' : ''}: '
-                '${formatarInteiro(filial.total)} acessos',
+                '${formatarInteiro(filial.total)} acessos'
+                '${mostrarCliques ? ', ${_cliques(filial.cliquesWhatsapp)} no WhatsApp' : ''}',
             child: ExcludeSemantics(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -65,6 +74,14 @@ class AppRankingFiliais extends StatelessWidget {
                       backgroundColor: tema.colorScheme.surfaceContainerHighest,
                     ),
                   ),
+                  if (mostrarCliques)
+                    Text(
+                      '${formatarInteiro(filial.total)} acessos · '
+                      '${_cliques(filial.cliquesWhatsapp)} no WhatsApp',
+                      style: tema.textTheme.bodySmall?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -73,3 +90,6 @@ class AppRankingFiliais extends StatelessWidget {
     );
   }
 }
+
+String _cliques(int quantidade) =>
+    '${formatarInteiro(quantidade)} ${quantidade == 1 ? 'clique' : 'cliques'}';
