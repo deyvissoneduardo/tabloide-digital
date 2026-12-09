@@ -46,6 +46,19 @@ final filialFakeBairro = FilialResponse(
   atualizadaEm: DateTime.utc(2026, 10, 19, 9),
 );
 
+final filialFakeComWhatsapp = FilialResponse(
+  id: filialFake.id,
+  nome: filialFake.nome,
+  endereco: filialFake.endereco,
+  fusoHorario: filialFake.fusoHorario,
+  codigoPublico: filialFake.codigoPublico,
+  urlPublica: filialFake.urlPublica,
+  criadaEm: filialFake.criadaEm,
+  atualizadaEm: filialFake.atualizadaEm,
+  whatsapp: '+5511987654321',
+  whatsappMensagem: 'Oi! Quero saber das ofertas da semana.',
+);
+
 final pngQrCodeFake = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQ'
   'AAAABJRU5ErkJggg==',
@@ -147,6 +160,8 @@ final class FilialRepositoryFake implements FilialRepository {
     criadaEm: filialFake.criadaEm,
     atualizadaEm: filialFake.atualizadaEm,
     sePanfleto: request.sePanfleto,
+    whatsapp: request.whatsapp,
+    whatsappMensagem: request.whatsappMensagem,
   );
 }
 

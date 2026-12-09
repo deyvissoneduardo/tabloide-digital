@@ -9,17 +9,20 @@ final class ResumoAcessosResponse {
     required this.porDia,
     required this.iniciosPanfleto,
     required this.pico,
+    this.cliquesWhatsapp = 0,
+    this.taxaCliqueWhatsapp,
   });
 
   factory ResumoAcessosResponse.fromJson(Object? json) => switch (json) {
     {
-      'intervalo': {'inicio': final String inicio, 'fim': final String fim},
-      'total': final int total,
-      'porFilial': final List<dynamic> porFilial,
-      'porDia': final List<dynamic> porDia,
-      'iniciosPanfleto': final List<dynamic> iniciosPanfleto,
-      'pico': final Object pico,
-    } =>
+          'intervalo': {'inicio': final String inicio, 'fim': final String fim},
+          'total': final int total,
+          'porFilial': final List<dynamic> porFilial,
+          'porDia': final List<dynamic> porDia,
+          'iniciosPanfleto': final List<dynamic> iniciosPanfleto,
+          'pico': final Object pico,
+        } &&
+        final Map<dynamic, dynamic> mapa =>
       ResumoAcessosResponse(
         inicio: DataDia.ler(inicio),
         fim: DataDia.ler(fim),
@@ -32,6 +35,11 @@ final class ResumoAcessosResponse {
           iniciosPanfleto.map(InicioPanfletoResponse.fromJson),
         ),
         pico: PicoAcessosResponse.fromJson(pico),
+        cliquesWhatsapp: _inteiroOuZero(mapa['cliquesWhatsapp']),
+        taxaCliqueWhatsapp: switch (mapa['taxaCliqueWhatsapp']) {
+          final num taxa => taxa.toDouble(),
+          _ => null,
+        },
       ),
     _ => throw const FormatException('Resumo de acessos fora do formato'),
   };
@@ -49,6 +57,13 @@ final class ResumoAcessosResponse {
   final List<InicioPanfletoResponse> iniciosPanfleto;
 
   final PicoAcessosResponse pico;
+
+  /// Toques no botão de WhatsApp da página no período (RN65).
+  final int cliquesWhatsapp;
+
+  /// Percentual (cliques / acessos) com 1 casa; `null` quando não há acessos.
+  /// Pode passar de 100%.
+  final double? taxaCliqueWhatsapp;
 }
 
 final class AcessosFilialResponse {
@@ -57,20 +72,23 @@ final class AcessosFilialResponse {
     required this.nome,
     required this.excluida,
     required this.total,
+    this.cliquesWhatsapp = 0,
   });
 
   factory AcessosFilialResponse.fromJson(Object? json) => switch (json) {
     {
-      'filialId': final String filialId,
-      'nome': final String nome,
-      'excluida': final bool excluida,
-      'total': final int total,
-    } =>
+          'filialId': final String filialId,
+          'nome': final String nome,
+          'excluida': final bool excluida,
+          'total': final int total,
+        } &&
+        final Map<dynamic, dynamic> mapa =>
       AcessosFilialResponse(
         filialId: filialId,
         nome: nome,
         excluida: excluida,
         total: total,
+        cliquesWhatsapp: _inteiroOuZero(mapa['cliquesWhatsapp']),
       ),
     _ => throw const FormatException('Acessos da filial fora do formato'),
   };
@@ -82,22 +100,33 @@ final class AcessosFilialResponse {
   final bool excluida;
 
   final int total;
+
+  final int cliquesWhatsapp;
 }
 
 final class AcessosDiaResponse {
-  const AcessosDiaResponse({required this.data, required this.total});
+  const AcessosDiaResponse({
+    required this.data,
+    required this.total,
+    this.cliquesWhatsapp = 0,
+  });
 
   factory AcessosDiaResponse.fromJson(Object? json) => switch (json) {
-    {'data': final String data, 'total': final int total} => AcessosDiaResponse(
-      data: DataDia.ler(data),
-      total: total,
-    ),
+    {'data': final String data, 'total': final int total} &&
+        final Map<dynamic, dynamic> mapa =>
+      AcessosDiaResponse(
+        data: DataDia.ler(data),
+        total: total,
+        cliquesWhatsapp: _inteiroOuZero(mapa['cliquesWhatsapp']),
+      ),
     _ => throw const FormatException('Acessos do dia fora do formato'),
   };
 
   final DateTime data;
 
   final int total;
+
+  final int cliquesWhatsapp;
 }
 
 final class InicioPanfletoResponse {
@@ -146,6 +175,8 @@ final class PicoAcessosResponse {
 
   final List<int>? porDiaSemana;
 }
+
+int _inteiroOuZero(Object? valor) => valor is int ? valor : 0;
 
 List<int> _inteiros(List<dynamic> valores, int tamanho) {
   if (valores.length != tamanho) {

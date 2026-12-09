@@ -17,6 +17,7 @@ class ResumoInicio extends StatefulWidget {
 
 class _ResumoInicioState extends State<ResumoInicio> {
   List<String>? _pedido;
+  bool _algumaComWhatsapp = false;
 
   Future<void> _carregar(List<String> ids) =>
       context.read<HomeController>().carregarResumo(ids);
@@ -27,6 +28,16 @@ class _ResumoInicioState extends State<ResumoInicio> {
     final filiais = context.watch<FiliaisController>();
     if (filiais.estado is FiliaisCarregando) return const EsqueletoLista();
     final ids = [for (final filial in filiais.filiais) filial.id];
+    final algumaComWhatsapp = filiais.filiais.any((f) => f.whatsapp != null);
+    if (algumaComWhatsapp != _algumaComWhatsapp) {
+      _algumaComWhatsapp = algumaComWhatsapp;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<AcessosController>().whatsappDasFiliaisMudou(
+          algumaComWhatsapp: algumaComWhatsapp,
+        );
+      });
+    }
     if (!listEquals(_pedido, ids)) {
       _pedido = ids;
       WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -79,6 +79,7 @@ void main() {
       Size tamanho = const Size(400, 900),
       List<FilialResponse>? filiais,
       bool assentar = true,
+      LinkServiceDeTeste? linkService,
     }) async {
       tester.view.physicalSize = tamanho;
       tester.view.devicePixelRatio = 1;
@@ -94,6 +95,7 @@ void main() {
           home: home,
           filiais: controller,
           pagina: pagina,
+          linkService: linkService,
           produtoRepository: produtos,
           categoriaRepository: CategoriaRepositoryFake(
             categorias: [_hortifruti],
@@ -319,6 +321,79 @@ void main() {
         },
       );
     }
+
+    group('WhatsApp na prévia (RN63)', () {
+      final botao = find.byTooltip('Conversar no WhatsApp');
+
+      testWidgets(
+        'Cenário: Dado a filial em uso com WhatsApp, quando toco no botão da prévia, então abro o wa.me com o número e a mensagem dela',
+        (tester) async {
+          final link = LinkServiceDeTeste();
+          await abrir(
+            tester,
+            filiais: [filialFakeComWhatsapp],
+            linkService: link,
+          );
+          await tester.tap(find.text('Prévia'));
+          await tester.pumpAndSettle();
+
+          await tester.ensureVisible(botao);
+          await tester.tap(botao);
+          await tester.pumpAndSettle();
+
+          expect(link.abertos, [
+            'https://wa.me/5511987654321?text='
+                '${Uri.encodeComponent(filialFakeComWhatsapp.whatsappMensagem!)}',
+          ]);
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado a filial com WhatsApp e sem mensagem própria, quando toco no botão, então o wa.me leva a mensagem padrão',
+        (tester) async {
+          final link = LinkServiceDeTeste();
+          await abrir(
+            tester,
+            filiais: [
+              FilialResponse(
+                id: filialFake.id,
+                nome: filialFake.nome,
+                endereco: filialFake.endereco,
+                fusoHorario: filialFake.fusoHorario,
+                codigoPublico: filialFake.codigoPublico,
+                urlPublica: filialFake.urlPublica,
+                criadaEm: filialFake.criadaEm,
+                atualizadaEm: filialFake.atualizadaEm,
+                whatsapp: '+5511987654321',
+              ),
+            ],
+            linkService: link,
+          );
+          await tester.tap(find.text('Prévia'));
+          await tester.pumpAndSettle();
+
+          await tester.ensureVisible(botao);
+          await tester.tap(botao);
+          await tester.pumpAndSettle();
+
+          expect(
+            link.abertos.single,
+            endsWith(Uri.encodeComponent(mensagemWhatsappPadrao)),
+          );
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado a filial em uso sem WhatsApp, quando abro a prévia, então não há botão de WhatsApp',
+        (tester) async {
+          await abrir(tester);
+          await tester.tap(find.text('Prévia'));
+          await tester.pumpAndSettle();
+
+          expect(botao, findsNothing);
+        },
+      );
+    });
 
     Future<void> abrirAparencia(WidgetTester tester) async {
       await abrir(tester, tamanho: const Size(400, 3200));

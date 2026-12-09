@@ -6,6 +6,8 @@ final class FilialRequest {
     required this.endereco,
     required this.fusoHorario,
     this.sePanfleto = false,
+    this.whatsapp,
+    this.whatsappMensagem,
   });
 
   final String nome;
@@ -16,11 +18,19 @@ final class FilialRequest {
 
   final bool sePanfleto;
 
+  /// `null` limpa o número da filial.
+  final String? whatsapp;
+
+  /// `null` usa a mensagem padrão.
+  final String? whatsappMensagem;
+
   Map<String, Object?> toJson() => {
     'nome': nome,
     'endereco': endereco.toJson(),
     'fusoHorario': fusoHorario,
     'sePanfleto': sePanfleto,
+    'whatsapp': whatsapp,
+    'whatsappMensagem': whatsappMensagem,
   };
 
   @override
@@ -29,12 +39,22 @@ final class FilialRequest {
       other.nome == nome &&
       other.endereco == endereco &&
       other.fusoHorario == fusoHorario &&
-      other.sePanfleto == sePanfleto;
+      other.sePanfleto == sePanfleto &&
+      other.whatsapp == whatsapp &&
+      other.whatsappMensagem == whatsappMensagem;
 
   @override
-  int get hashCode => Object.hash(nome, endereco, fusoHorario, sePanfleto);
+  int get hashCode => Object.hash(
+    nome,
+    endereco,
+    fusoHorario,
+    sePanfleto,
+    whatsapp,
+    whatsappMensagem,
+  );
 
   @override
   String toString() =>
-      'FilialRequest(nome: $nome, endereco: $endereco, sePanfleto: $sePanfleto)';
+      'FilialRequest(nome: $nome, endereco: $endereco, sePanfleto: $sePanfleto, '
+      'whatsapp: $whatsapp, whatsappMensagem: $whatsappMensagem)';
 }

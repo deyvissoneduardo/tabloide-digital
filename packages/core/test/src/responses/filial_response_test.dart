@@ -5,7 +5,12 @@ import 'package:tabloide_core/testing.dart';
 Map<String, Object?> corpoFilial({
   Object? complemento = 'Loja 2',
   bool sePanfleto = false,
+  Map<String, Object?> whatsapp = const {
+    'whatsapp': null,
+    'whatsappMensagem': null,
+  },
 }) => {
+  ...whatsapp,
   'id': '0192f0b4-7d3f-7c21-8e4b-2d3e4f5a6b02',
   'nome': 'Centro',
   'endereco': {
@@ -84,6 +89,8 @@ void main() {
         },
         'fusoHorario': 'America/Sao_Paulo',
         'sePanfleto': false,
+        'whatsapp': null,
+        'whatsappMensagem': null,
       });
     });
 
@@ -122,6 +129,71 @@ void main() {
       );
 
       expect(pedido.toJson()['sePanfleto'], isTrue);
+    });
+
+    group('WhatsApp da filial (RN62)', () {
+      test('Cenário: Dado o corpo com número e mensagem, quando leio, então a filial guarda os dois', () {
+        final filial = FilialResponse.fromJson(
+          corpoFilial(
+            whatsapp: {
+              'whatsapp': '+5511987654321',
+              'whatsappMensagem': 'Oi, quero saber do panfleto.',
+            },
+          ),
+        );
+
+        expect(filial.whatsapp, '+5511987654321');
+        expect(filial.whatsappMensagem, 'Oi, quero saber do panfleto.');
+      });
+
+      test('Cenário: Dado o corpo com os dois nulos, quando leio, então a filial fica sem WhatsApp e com a mensagem padrão', () {
+        final filial = FilialResponse.fromJson(corpoFilial());
+
+        expect(filial.whatsapp, isNull);
+        expect(filial.whatsappMensagem, isNull);
+      });
+
+      test('Cenário: Dado uma resposta antiga sem as chaves, quando leio, então a filial é lida sem WhatsApp', () {
+        final filial = FilialResponse.fromJson(corpoFilial(whatsapp: const {}));
+
+        expect(filial, filialFake);
+        expect(filial.whatsapp, isNull);
+      });
+
+      test('Cenário: Dado o pedido sem número, quando converto, então envio whatsapp e whatsappMensagem nulos para limpar', () {
+        final json = FilialRequest(
+          nome: 'Centro',
+          endereco: filialFake.endereco,
+          fusoHorario: 'America/Sao_Paulo',
+        ).toJson();
+
+        expect(json, containsPair('whatsapp', null));
+        expect(json, containsPair('whatsappMensagem', null));
+      });
+
+      test('Cenário: Dado o pedido com número e mensagem, quando converto, então envio os dois', () {
+        final pedido = FilialRequest(
+          nome: 'Centro',
+          endereco: filialFake.endereco,
+          fusoHorario: 'America/Sao_Paulo',
+          whatsapp: '+5511987654321',
+          whatsappMensagem: 'Oi!',
+        );
+
+        expect(pedido.toJson(), containsPair('whatsapp', '+5511987654321'));
+        expect(pedido.toJson(), containsPair('whatsappMensagem', 'Oi!'));
+        expect(
+          pedido,
+          isNot(
+            FilialRequest(
+              nome: 'Centro',
+              endereco: filialFake.endereco,
+              fusoHorario: 'America/Sao_Paulo',
+              whatsapp: '+5511987654321',
+            ),
+          ),
+        );
+      });
     });
 
     test('Cenário: Dado os fusos do Brasil, quando busco pelo id, então acho o fuso ou nulo', () {

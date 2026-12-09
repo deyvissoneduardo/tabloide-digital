@@ -11,6 +11,7 @@ class AppGraficoAcessosDia extends StatelessWidget {
     super.key,
     required this.dias,
     required this.marcadores,
+    this.mostrarCliques = false,
   });
 
   static const _maximoRotulos = 6;
@@ -18,6 +19,9 @@ class AppGraficoAcessosDia extends StatelessWidget {
   final List<AcessosDiaResponse> dias;
 
   final List<DateTime> marcadores;
+
+  /// Desenha a série "Cliques no WhatsApp" (RN65) quando há cliques no período.
+  final bool mostrarCliques;
 
   @override
   Widget build(BuildContext context) {
@@ -29,13 +33,17 @@ class AppGraficoAcessosDia extends StatelessWidget {
     if (dias.isEmpty) return const SizedBox.shrink();
     var maior = dias.first;
     var total = 0;
+    var cliques = 0;
     for (final dia in dias) {
       total += dia.total;
+      cliques += dia.cliquesWhatsapp;
       if (dia.total > maior.total) maior = dia;
     }
+    final comCliques = mostrarCliques && cliques > 0;
     final descricao =
         'Acessos por dia, total ${formatarInteiro(total)}, maior dia '
-        '${DataDia.curta(maior.data)} com ${formatarInteiro(maior.total)}';
+        '${DataDia.curta(maior.data)} com ${formatarInteiro(maior.total)}'
+        '${comCliques ? ', cliques no WhatsApp ${formatarInteiro(cliques)}' : ''}';
     if (dias.length == 1) {
       return Semantics(
         label: descricao,
@@ -56,6 +64,11 @@ class AppGraficoAcessosDia extends StatelessWidget {
                     'acessos em ${DataDia.curta(maior.data)}',
                     style: rotulo,
                   ),
+                  if (comCliques)
+                    Text(
+                      '${_cliques(maior.cliquesWhatsapp)} no WhatsApp',
+                      style: rotulo?.copyWith(color: cores.tertiary),
+                    ),
                 ],
               ),
             ),
@@ -140,14 +153,16 @@ class AppGraficoAcessosDia extends StatelessWidget {
                     touchTooltipData: LineTouchTooltipData(
                       getTooltipColor: (_) => cores.inverseSurface,
                       getTooltipItems: (pontos) => [
-                        for (final ponto in pontos)
-                          LineTooltipItem(
-                            '${DataDia.curta(dias[ponto.x.round()].data)}: '
-                            '${formatarInteiro(ponto.y.round())} acessos',
-                            tema.textTheme.labelMedium!.copyWith(
-                              color: cores.onInverseSurface,
-                            ),
-                          ),
+                        for (final (i, ponto) in pontos.indexed)
+                          if (i == 0)
+                            LineTooltipItem(
+                              _textoDica(dias[ponto.x.round()], comCliques),
+                              tema.textTheme.labelMedium!.copyWith(
+                                color: cores.onInverseSurface,
+                              ),
+                            )
+                          else
+                            null,
                       ],
                     ),
                   ),
@@ -165,23 +180,92 @@ class AppGraficoAcessosDia extends StatelessWidget {
                         color: cores.primary.withValues(alpha: 0.12),
                       ),
                     ),
+                    if (comCliques)
+                      LineChartBarData(
+                        spots: [
+                          for (final (i, dia) in dias.indexed)
+                            FlSpot(
+                              i.toDouble(),
+                              dia.cliquesWhatsapp.toDouble(),
+                            ),
+                        ],
+                        color: cores.tertiary,
+                        barWidth: 2,
+                        dotData: const FlDotData(show: false),
+                      ),
                   ],
                 ),
               ),
             ),
-            if (indicesMarcados.isNotEmpty) ...[
+            if (comCliques || indicesMarcados.isNotEmpty) ...[
               const SizedBox(height: AppEspacamentos.sm),
-              Row(
-                spacing: AppEspacamentos.xs,
+              Wrap(
+                spacing: AppEspacamentos.md,
+                runSpacing: AppEspacamentos.xs,
                 children: [
-                  Icon(Icons.more_vert, color: cores.secondary),
-                  Text('Novo panfleto', style: rotulo),
+                  if (comCliques) ...[
+                    _ItemLegenda(
+                      icone: Icons.remove,
+                      cor: cores.primary,
+                      texto: 'Acessos',
+                    ),
+                    _ItemLegenda(
+                      icone: Icons.remove,
+                      cor: cores.tertiary,
+                      texto: 'Cliques no WhatsApp',
+                    ),
+                  ],
+                  if (indicesMarcados.isNotEmpty)
+                    _ItemLegenda(
+                      icone: Icons.more_vert,
+                      cor: cores.secondary,
+                      texto: 'Novo panfleto',
+                    ),
                 ],
               ),
             ],
           ],
         ),
       ),
+    );
+  }
+}
+
+String _cliques(int quantidade) =>
+    '${formatarInteiro(quantidade)} ${quantidade == 1 ? 'clique' : 'cliques'}';
+
+String _textoDica(AcessosDiaResponse dia, bool comCliques) =>
+    '${DataDia.curta(dia.data)}: ${formatarInteiro(dia.total)} acessos'
+    '${comCliques ? ' · ${_cliques(dia.cliquesWhatsapp)}' : ''}';
+
+class _ItemLegenda extends StatelessWidget {
+  const _ItemLegenda({
+    required this.icone,
+    required this.cor,
+    required this.texto,
+  });
+
+  final IconData icone;
+
+  final Color cor;
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppEspacamentos.xs,
+      children: [
+        Icon(icone, color: cor),
+        Text(
+          texto,
+          style: tema.textTheme.labelSmall?.copyWith(
+            color: tema.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }

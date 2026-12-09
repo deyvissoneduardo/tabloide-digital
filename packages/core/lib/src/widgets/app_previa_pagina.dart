@@ -9,6 +9,7 @@ import 'package:tabloide_core/src/theme/app_espacamentos.dart';
 import 'package:tabloide_core/src/theme/app_layout.dart';
 import 'package:tabloide_core/src/theme/app_raios.dart';
 import 'package:tabloide_core/src/widgets/app_previa_banner.dart';
+import 'package:tabloide_core/src/widgets/app_previa_botao_whatsapp.dart';
 import 'package:tabloide_core/src/widgets/app_previa_cabecalho.dart';
 import 'package:tabloide_core/src/widgets/app_previa_categoria.dart';
 import 'package:tabloide_core/src/widgets/app_previa_grade_produtos.dart';
@@ -23,6 +24,7 @@ class AppPreviaPagina extends StatelessWidget {
     this.bytesLogoBanner,
     this.bytesFotoBanner,
     this.aoAbrirPdf,
+    this.comBotaoWhatsapp = false,
   });
 
   final DadosPagina dados;
@@ -36,6 +38,10 @@ class AppPreviaPagina extends StatelessWidget {
   final Uint8List? bytesFotoBanner;
 
   final VoidCallback? aoAbrirPdf;
+
+  /// Reserva espaço no fim para o botão flutuante de WhatsApp (que fica no
+  /// `AppPreviaRolavel`) não cobrir o último item.
+  final bool comBotaoWhatsapp;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +63,13 @@ class AppPreviaPagina extends StatelessWidget {
             border: Border.all(color: tema.colorScheme.outlineVariant),
           ),
           child: Padding(
-            padding: const EdgeInsets.only(bottom: AppEspacamentos.lg),
+            padding: EdgeInsets.only(
+              bottom: comBotaoWhatsapp
+                  ? AppEspacamentos.lg +
+                        AppPreviaBotaoWhatsapp.tamanho +
+                        AppEspacamentos.md
+                  : AppEspacamentos.lg,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,

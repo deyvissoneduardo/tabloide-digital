@@ -20,6 +20,9 @@ class AppCampoTexto extends StatelessWidget {
     this.somenteLeitura = false,
     this.aoTocar,
     this.sufixo,
+    this.minimoLinhas,
+    this.maximoLinhas = 1,
+    this.maximoCaracteres,
   });
 
   final TextEditingController controller;
@@ -38,6 +41,13 @@ class AppCampoTexto extends StatelessWidget {
   final bool somenteLeitura;
   final VoidCallback? aoTocar;
   final Widget? sufixo;
+
+  /// Com `maximoLinhas` > 1, o campo cresce até esse limite (texto longo).
+  final int? minimoLinhas;
+  final int maximoLinhas;
+
+  /// Limita o texto e mostra o contador "x/max" abaixo do campo.
+  final int? maximoCaracteres;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +70,9 @@ class AppCampoTexto extends StatelessWidget {
       onFieldSubmitted: aoEnviar,
       validator: validador,
       inputFormatters: inputFormatters,
+      minLines: minimoLinhas,
+      maxLines: maximoLinhas,
+      maxLength: maximoCaracteres,
     );
   }
 }

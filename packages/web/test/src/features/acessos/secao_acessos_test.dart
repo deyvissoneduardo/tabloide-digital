@@ -56,7 +56,7 @@ void main() {
         );
 
         expect(find.byType(Esqueleto), findsNWidgets(3));
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
       },
     );
 
@@ -185,6 +185,139 @@ void main() {
         expect(find.text('Hoje'), findsNWidgets(2));
       },
     );
+    group('cliques no WhatsApp (RN65)', () {
+      ResumoAcessosResponse resumoCom({
+        required int cliques,
+        required double? taxa,
+      }) => ResumoAcessosResponse(
+        inicio: DateTime(2026, 11, 3),
+        fim: DateTime(2026, 11, 9),
+        total: 100,
+        cliquesWhatsapp: cliques,
+        taxaCliqueWhatsapp: taxa,
+        porFilial: [
+          AcessosFilialResponse(
+            filialId: filialFake.id,
+            nome: filialFake.nome,
+            excluida: false,
+            total: 100,
+            cliquesWhatsapp: cliques,
+          ),
+        ],
+        porDia: [
+          AcessosDiaResponse(
+            data: DateTime(2026, 11, 3),
+            total: 60,
+            cliquesWhatsapp: cliques,
+          ),
+          AcessosDiaResponse(data: DateTime(2026, 11, 4), total: 40),
+        ],
+        iniciosPanfleto: const [],
+        pico: const PicoAcessosResponse(disponivel: false, minimo: 100),
+      );
+
+      testWidgets(
+        'Cenário: Dado um resumo com 100 acessos e 5 cliques, quando abro, então vejo "5", "5,0%" e a explicação dos cliques',
+        (tester) async {
+          await abrir(
+            tester,
+            filiais: [filialFake],
+            repository: AcessosRepositoryFake(
+              resumo: resumoCom(cliques: 5, taxa: 5),
+            ),
+          );
+
+          expect(find.text('Cliques no WhatsApp'), findsWidgets);
+          expect(find.text('5'), findsOneWidget);
+          expect(find.text('5,0%'), findsOneWidget);
+          expect(
+            find.text(
+              'Cada toque no botão de WhatsApp da página conta. Um mesmo '
+              'acesso pode gerar mais de um clique.',
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.text('Cadastre o WhatsApp de uma filial para ver os cliques.'),
+            findsNothing,
+          );
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado taxaCliqueWhatsapp nula, quando abro, então a taxa aparece como "—"',
+        (tester) async {
+          await abrir(
+            tester,
+            filiais: [filialFake],
+            repository: AcessosRepositoryFake(
+              resumo: resumoCom(cliques: 5, taxa: null),
+            ),
+          );
+
+          expect(find.text('—'), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado nenhuma filial com WhatsApp e zero cliques, quando abro, então aparece a dica, sem indicadores nem série de cliques',
+        (tester) async {
+          await abrir(
+            tester,
+            repository: AcessosRepositoryFake(
+              resumo: resumoAcessosSemCliquesFake,
+            ),
+          );
+
+          expect(
+            find.text('Cadastre o WhatsApp de uma filial para ver os cliques.'),
+            findsOneWidget,
+          );
+          expect(find.text('Taxa de clique'), findsNothing);
+          expect(
+            tester
+                .widget<AppGraficoAcessosDia>(find.byType(AppGraficoAcessosDia))
+                .mostrarCliques,
+            isFalse,
+          );
+          expect(find.textContaining('cliques no WhatsApp'), findsNothing);
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado uma filial com WhatsApp e zero cliques, quando abro, então os indicadores aparecem zerados',
+        (tester) async {
+          final (controller, _) = await abrir(
+            tester,
+            repository: AcessosRepositoryFake(
+              resumo: resumoAcessosSemCliquesFake,
+            ),
+          );
+
+          controller.whatsappDasFiliaisMudou(algumaComWhatsapp: true);
+          await tester.pumpAndSettle();
+
+          expect(find.text('Taxa de clique'), findsOneWidget);
+          expect(find.text('0,0%'), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado o ranking, quando abro, então cada filial mostra os seus cliques',
+        (tester) async {
+          await abrir(tester);
+
+          expect(
+            find.text('1.265 acessos · 80 cliques no WhatsApp'),
+            findsOneWidget,
+          );
+          expect(
+            find.text('610 acessos · 32 cliques no WhatsApp'),
+            findsOneWidget,
+          );
+        },
+      );
+    });
   });
 
   testWidgets(
@@ -210,6 +343,30 @@ void main() {
           panfletos: true,
         ),
       ]);
+    },
+  );
+
+  testWidgets(
+    'Cenário: Dado a home com uma filial com WhatsApp, quando as filiais carregam, então o painel passa a mostrar os cliques mesmo sem cliques no período',
+    (tester) async {
+      final acessos = acessosControllerDeTeste(
+        repository: AcessosRepositoryFake(resumo: resumoAcessosSemCliquesFake),
+      );
+      final filiais = filiaisControllerDeTeste(
+        repository: FilialRepositoryFake(
+          filiais: [filialFakeComWhatsapp, filialFakeBairro],
+        ),
+      );
+      await tester.runAsync(filiais.carregar);
+      await tester.pumpWidget(
+        montarTela(const HomeScreen(), filiais: filiais, acessos: acessos),
+      );
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 1));
+        await tester.pumpAndSettle();
+      }
+
+      expect(acessos.mostrarCliquesWhatsapp, isTrue);
     },
   );
 }

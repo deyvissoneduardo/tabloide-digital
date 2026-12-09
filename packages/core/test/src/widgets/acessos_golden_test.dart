@@ -69,7 +69,58 @@ class _ComponentesAcessos extends StatelessWidget {
   }
 }
 
+class _ComponentesCliquesWhatsapp extends StatelessWidget {
+  const _ComponentesCliquesWhatsapp();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(AppEspacamentos.md),
+      children: [
+        const Wrap(
+          spacing: AppEspacamentos.sm,
+          runSpacing: AppEspacamentos.sm,
+          children: [
+            AppIndicadorNumero(rotulo: 'Cliques no WhatsApp', valor: 115),
+            AppIndicadorNumero.texto(rotulo: 'Taxa de clique', texto: '6,0%'),
+            AppIndicadorNumero.texto(rotulo: 'Taxa de clique', texto: '—'),
+          ],
+        ),
+        const SizedBox(height: AppEspacamentos.md),
+        AppGraficoAcessosDia(
+          dias: resumoAcessosFake.porDia,
+          marcadores: [
+            for (final inicio in resumoAcessosFake.iniciosPanfleto) inicio.data,
+          ],
+          mostrarCliques: true,
+        ),
+        const SizedBox(height: AppEspacamentos.md),
+        AppRankingFiliais(
+          filiais: resumoAcessosFake.porFilial,
+          mostrarCliques: true,
+        ),
+      ],
+    );
+  }
+}
+
 void main() {
+  goldenTest(
+    'Cenário: Dado os cliques no WhatsApp, então indicadores, gráfico com 2 séries e ranking com cliques seguem o tema',
+    fileName: 'acessos_cliques_whatsapp',
+    builder: () => GoldenTestGroup(
+      children: [
+        GoldenTestScenario(
+          name: 'Indicadores, gráfico e ranking com cliques',
+          constraints: const BoxConstraints.tightFor(width: 360, height: 900),
+          child: montarComMarca(
+            const SizedBox.expand(child: _ComponentesCliquesWhatsapp()),
+          ),
+        ),
+      ],
+    ),
+  );
+
   goldenTest(
     'Cenário: Dado os componentes de acessos, então filtro, número, gráficos, ranking e cartões de panfleto seguem o tema',
     fileName: 'acessos_componentes',
