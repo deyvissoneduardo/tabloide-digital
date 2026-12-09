@@ -9,6 +9,20 @@ import 'package:tabloide_web/src/features/filiais/filial_form_estado.dart';
 import 'package:tabloide_web/src/features/home/home_screen.dart';
 import 'package:validatorless/validatorless.dart';
 
+final _naoDigito = RegExp(r'\D');
+
+/// Opcional; preenchido, segue a regra da API (`normalizarWhatsappBr`).
+String? _validarWhatsapp(String? valor) {
+  final digitos = (valor ?? '').replaceAll(_naoDigito, '');
+  if (digitos.isEmpty) return null;
+  final valido =
+      (digitos.length == 10 || digitos.length == 11) &&
+      digitos[0] != '0' &&
+      digitos[1] != '0' &&
+      (digitos.length == 10 || digitos[2] == '9');
+  return valido ? null : 'Informe um WhatsApp válido com DDD.';
+}
+
 class FilialFormScreen extends StatefulWidget {
   const FilialFormScreen({super.key, this.filial, this.obrigatoria = false});
 
@@ -49,6 +63,13 @@ class _FilialFormScreenState extends State<FilialFormScreen> {
   );
   late String? _uf = widget.filial?.endereco.uf;
   late bool _sePanfleto = widget.filial?.sePanfleto ?? false;
+  late final _whatsapp = TextEditingController(
+    text: whatsappParaCampo(widget.filial?.whatsapp),
+  );
+  late final _mensagem = TextEditingController(
+    text: widget.filial?.whatsappMensagem ?? mensagemWhatsappPadrao,
+  );
+  late bool _comWhatsapp = _whatsapp.text.isNotEmpty;
   String? _cepBuscado;
 
   late final FilialFormController _controller;
@@ -70,6 +91,8 @@ class _FilialFormScreenState extends State<FilialFormScreen> {
       _complemento,
       _bairro,
       _cidade,
+      _whatsapp,
+      _mensagem,
     ]) {
       campo.dispose();
     }
@@ -120,6 +143,17 @@ class _FilialFormScreenState extends State<FilialFormScreen> {
     });
   }
 
+  void _aoMudarWhatsapp(String texto) {
+    _controller.limparErroDoCampo('whatsapp');
+    if (texto.isNotEmpty == _comWhatsapp) return;
+    setState(() => _comWhatsapp = texto.isNotEmpty);
+  }
+
+  void _restaurarMensagem() {
+    _controller.limparErroDoCampo('whatsappMensagem');
+    _mensagem.text = mensagemWhatsappPadrao;
+  }
+
   Future<void> _salvar() async {
     if (!(_formulario.currentState?.validate() ?? false)) return;
     final controller = _controller;
@@ -133,6 +167,8 @@ class _FilialFormScreenState extends State<FilialFormScreen> {
       bairro: _bairro.text,
       cidade: _cidade.text,
       sePanfleto: _sePanfleto,
+      whatsapp: _whatsapp.text,
+      whatsappMensagem: _mensagem.text,
       uf: _uf ?? '',
     );
     if (!mounted) return;
@@ -296,6 +332,57 @@ class _FilialFormScreenState extends State<FilialFormScreen> {
               },
               validador: Validatorless.required('Escolha a UF.'),
             ),
+            const SizedBox(height: AppEspacamentos.lg),
+            Text(
+              'WhatsApp da página',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: AppEspacamentos.xs),
+            Text(
+              'Esse número fica visível para quem abrir a página desta filial.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppEspacamentos.md),
+            AppCampoTexto(
+              controller: _whatsapp,
+              rotulo: 'WhatsApp com DDD (opcional)',
+              icone: Icons.phone_outlined,
+              habilitado: !enviando,
+              teclado: TextInputType.phone,
+              erro: controller.erroDoCampo('whatsapp'),
+              aoMudar: _aoMudarWhatsapp,
+              validador: _validarWhatsapp,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                CelularInputFormatter(),
+              ],
+            ),
+            if (_comWhatsapp) ...[
+              const SizedBox(height: AppEspacamentos.md),
+              AppCampoTexto(
+                controller: _mensagem,
+                rotulo: 'Mensagem inicial',
+                icone: Icons.chat_outlined,
+                habilitado: !enviando,
+                teclado: TextInputType.multiline,
+                acao: TextInputAction.newline,
+                minimoLinhas: 3,
+                maximoLinhas: 6,
+                maximoCaracteres: whatsappMensagemMax,
+                erro: controller.erroDoCampo('whatsappMensagem'),
+                aoMudar: (_) =>
+                    controller.limparErroDoCampo('whatsappMensagem'),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppBotaoTexto(
+                  rotulo: 'Restaurar texto padrão',
+                  aoPressionar: enviando ? null : _restaurarMensagem,
+                ),
+              ),
+            ],
             const SizedBox(height: AppEspacamentos.md),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

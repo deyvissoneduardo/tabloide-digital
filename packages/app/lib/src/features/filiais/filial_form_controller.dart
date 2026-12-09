@@ -63,12 +63,15 @@ class FilialFormController extends ChangeNotifier {
     required String cidade,
     required String uf,
     bool sePanfleto = false,
+    String whatsapp = '',
+    String whatsappMensagem = '',
   }) async {
     if (_estado is FilialFormEnviando) return;
     _estado = const FilialFormEnviando();
     _errosDosCampos = const {};
     notifyListeners();
     final digitos = cep.replaceAll(_naoDigito, '');
+    final numeroWhatsapp = whatsappDoCampo(whatsapp);
     final request = FilialRequest(
       nome: nome.trim(),
       endereco: Endereco(
@@ -84,6 +87,10 @@ class FilialFormController extends ChangeNotifier {
       ),
       fusoHorario: (Uf.daSigla(uf)?.fuso ?? FusoHorario.saoPaulo).id,
       sePanfleto: sePanfleto,
+      whatsapp: numeroWhatsapp,
+      whatsappMensagem: numeroWhatsapp == null
+          ? null
+          : _mensagemPersonalizada(whatsappMensagem),
     );
     final resultado = id == null
         ? await _service.criar(request)
@@ -113,3 +120,10 @@ class FilialFormController extends ChangeNotifier {
     }
   }
 }
+
+/// Mensagem vazia ou igual à padrão vai como `null`, para a filial acompanhar
+/// o padrão se ele mudar (D4).
+String? _mensagemPersonalizada(String texto) => switch (texto.trim()) {
+  '' || mensagemWhatsappPadrao => null,
+  final mensagem => mensagem,
+};

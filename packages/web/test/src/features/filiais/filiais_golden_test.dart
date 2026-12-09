@@ -47,15 +47,28 @@ void main() {
             filialFormControllerDeTeste,
           ),
           ('erros da API', const FilialFormScreen(), _comErrosDaApi),
+          (
+            'edição com WhatsApp',
+            FilialFormScreen(filial: filialFakeComWhatsapp),
+            filialFormControllerDeTeste,
+          ),
         ])
           GoldenTestScenario(
             name: estado,
             constraints: const BoxConstraints.tightFor(
               width: 360,
-              height: 1000,
+              height: 1400,
             ),
             child: montarTela(tela, filialForm: controller()),
           ),
+        GoldenTestScenario(
+          name: 'edição com WhatsApp (largo)',
+          constraints: const BoxConstraints.tightFor(width: 900, height: 1400),
+          child: montarTela(
+            FilialFormScreen(filial: filialFakeComWhatsapp),
+            filialForm: filialFormControllerDeTeste(),
+          ),
+        ),
       ],
     ),
   );
