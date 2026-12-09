@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tabloide_core/src/responses/filial_response.dart';
+import 'package:tabloide_core/src/theme/app_icones.dart';
 
 enum AcaoFilial { usar, editar, excluir }
 
@@ -39,6 +40,15 @@ class AppCartaoFilial extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (filial.whatsapp != null)
+              Tooltip(
+                message: 'WhatsApp na página',
+                child: Icon(
+                  Icons.chat_outlined,
+                  size: AppIcones.pequeno,
+                  color: tema.colorScheme.onSurfaceVariant,
+                ),
+              ),
             if (emUso) const Chip(label: Text('Em uso')),
             if (aoEscolherAcao != null)
               PopupMenuButton<AcaoFilial>(

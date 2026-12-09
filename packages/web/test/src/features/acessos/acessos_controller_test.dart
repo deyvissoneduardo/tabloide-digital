@@ -181,4 +181,43 @@ void main() {
       expect(controller.recarregando, isFalse);
     });
   });
+
+  group('Funcionalidade: quando mostrar os cliques no WhatsApp (D10)', () {
+    test('Cenário: Dado nenhuma filial com WhatsApp e zero cliques, então não mostro os cliques', () async {
+      final controller = acessosControllerDeTeste(
+        repository: AcessosRepositoryFake(resumo: resumoAcessosSemCliquesFake),
+      );
+
+      await controller.filiaisMudaram(['f1']);
+
+      expect(controller.mostrarCliquesWhatsapp, isFalse);
+    });
+
+    test('Cenário: Dado uma filial com WhatsApp e zero cliques, quando aviso, então mostro os cliques e notifico uma vez só', () async {
+      final controller = acessosControllerDeTeste(
+        repository: AcessosRepositoryFake(resumo: resumoAcessosSemCliquesFake),
+      );
+      await controller.filiaisMudaram(['f1']);
+      var avisos = 0;
+      controller.addListener(() => avisos++);
+
+      controller
+        ..whatsappDasFiliaisMudou(algumaComWhatsapp: true)
+        ..whatsappDasFiliaisMudou(algumaComWhatsapp: true);
+
+      expect(controller.mostrarCliquesWhatsapp, isTrue);
+      expect(avisos, 1);
+    });
+
+    test('Cenário: Dado cliques de uma filial que já não tem número, então continuo mostrando os cliques do período', () async {
+      final controller = acessosControllerDeTeste(
+        repository: AcessosRepositoryFake(resumo: resumoAcessosFake),
+      );
+
+      await controller.filiaisMudaram(['f1', 'f2']);
+      controller.whatsappDasFiliaisMudou(algumaComWhatsapp: false);
+
+      expect(controller.mostrarCliquesWhatsapp, isTrue);
+    });
+  });
 }

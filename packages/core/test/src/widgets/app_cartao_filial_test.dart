@@ -25,6 +25,25 @@ void main() {
     );
 
     testWidgets(
+      'Cenário: Dado uma filial com WhatsApp, então o cartão mostra o ícone discreto; sem número, não mostra',
+      (tester) async {
+        await tester.pumpWidget(
+          montarComMarca(
+            Column(
+              children: [
+                AppCartaoFilial(filial: filialFakeComWhatsapp),
+                AppCartaoFilial(filial: filialFakeBairro),
+              ],
+            ),
+          ),
+        );
+
+        expect(find.byIcon(Icons.chat_outlined), findsOneWidget);
+        expect(find.byTooltip('WhatsApp na página'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
       'Cenário: Dado a filial em uso com ações, quando abro o menu, então não ofereço "Usar" e repasso a ação escolhida',
       (tester) async {
         final acoes = <AcaoFilial>[];

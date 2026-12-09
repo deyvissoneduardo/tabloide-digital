@@ -231,4 +231,98 @@ void main() {
       expect(controller.buscandoCep, isFalse);
     });
   });
+
+  group('Funcionalidade: WhatsApp da filial no formulário', () {
+    late FilialRepositoryFake repository;
+    late FilialFormController controller;
+
+    setUp(() {
+      repository = FilialRepositoryFake();
+      controller = FilialFormController(
+        FilialServiceWeb(repository, CepRepositoryFake()),
+        AnalyticsFake(),
+      );
+    });
+
+    Future<FilialRequest> salvarCom({
+      required String whatsapp,
+      String whatsappMensagem = '',
+    }) async {
+      await controller.salvar(
+        nome: 'Centro',
+        cep: '13010-111',
+        logradouro: 'Rua das Flores',
+        numero: '120',
+        complemento: '',
+        bairro: 'Centro',
+        cidade: 'Campinas',
+        uf: 'SP',
+        whatsapp: whatsapp,
+        whatsappMensagem: whatsappMensagem,
+      );
+      return repository.pedidos.single;
+    }
+
+    test('Cenário: Dado o WhatsApp vazio, quando salvo, então o request leva whatsapp e mensagem nulos, mesmo com mensagem digitada', () async {
+      final pedido = await salvarCom(
+        whatsapp: '',
+        whatsappMensagem: 'Texto que ficou escondido',
+      );
+
+      expect(pedido.whatsapp, isNull);
+      expect(pedido.whatsappMensagem, isNull);
+    });
+
+    test('Cenário: Dado o WhatsApp com máscara e a mensagem igual ao padrão, quando salvo, então envio +55 com os dígitos e a mensagem nula (D4)', () async {
+      final pedido = await salvarCom(
+        whatsapp: '(11) 98765-4321',
+        whatsappMensagem: ' $mensagemWhatsappPadrao\n',
+      );
+
+      expect(pedido.whatsapp, '+5511987654321');
+      expect(pedido.whatsappMensagem, isNull);
+    });
+
+    test('Cenário: Dado uma mensagem personalizada, quando salvo, então o request leva o texto aparado, com as quebras de linha', () async {
+      final pedido = await salvarCom(
+        whatsapp: '(11) 98765-4321',
+        whatsappMensagem: '  Oi!\nQuero saber das ofertas.  ',
+      );
+
+      expect(pedido.whatsappMensagem, 'Oi!\nQuero saber das ofertas.');
+    });
+
+    test('Cenário: Dado a mensagem apagada, quando salvo, então o request leva a mensagem nula (usa o padrão)', () async {
+      final pedido = await salvarCom(
+        whatsapp: '(11) 98765-4321',
+        whatsappMensagem: '   ',
+      );
+
+      expect(pedido.whatsappMensagem, isNull);
+    });
+
+    test('Cenário: Dado a API recusando o WhatsApp e a mensagem, quando salvo, então cada campo recebe o seu erro', () async {
+      repository.falhaSimulada = const FalhaApi(
+        codigo: 'VALIDACAO',
+        mensagem: 'Dados inválidos.',
+        campos: {
+          'whatsapp': ['Informe um WhatsApp válido com DDD.'],
+          'whatsappMensagem': [
+            'A mensagem do WhatsApp deve ter até 500 caracteres.',
+          ],
+        },
+      );
+
+      await salvarCom(whatsapp: '(11) 98765-4321');
+
+      expect(
+        controller.erroDoCampo('whatsapp'),
+        'Informe um WhatsApp válido com DDD.',
+      );
+      expect(
+        controller.erroDoCampo('whatsappMensagem'),
+        'A mensagem do WhatsApp deve ter até 500 caracteres.',
+      );
+    });
+  });
 }

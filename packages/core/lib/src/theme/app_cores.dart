@@ -14,4 +14,10 @@ abstract final class AppCores {
   static const info = Color(0xFF0277BD);
 
   static const neutroClaro = Color(0xFFF5F5F5);
+
+  /// Verde da marca WhatsApp, fixo (não segue as cores do lojista), igual ao
+  /// `--cor-whatsapp` da página pública.
+  static const whatsapp = Color(0xFF25D366);
+
+  static const sobreWhatsapp = Color(0xFFFFFFFF);
 }

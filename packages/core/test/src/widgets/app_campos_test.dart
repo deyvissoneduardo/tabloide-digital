@@ -69,6 +69,37 @@ void main() {
     );
 
     testWidgets(
+      'Cenário: Dado um campo de várias linhas com limite, então ele aceita quebra de linha, corta no limite e mostra o contador',
+      (tester) async {
+        final texto = TextEditingController();
+        addTearDown(texto.dispose);
+        await tester.pumpWidget(
+          _noFormulario(
+            GlobalKey<FormState>(),
+            AppCampoTexto(
+              controller: texto,
+              rotulo: 'Mensagem',
+              icone: Icons.chat_outlined,
+              teclado: TextInputType.multiline,
+              acao: TextInputAction.newline,
+              minimoLinhas: 3,
+              maximoLinhas: 6,
+              maximoCaracteres: 10,
+            ),
+          ),
+        );
+
+        await tester.enterText(find.byType(TextFormField), 'Oi\ntudo bem?');
+        await tester.pump();
+
+        expect(texto.text, 'Oi\ntudo be');
+        expect(find.text('10/10'), findsOneWidget);
+        final campo = tester.widget<TextField>(find.byType(TextField));
+        expect((campo.minLines, campo.maxLines), (3, 6));
+      },
+    );
+
+    testWidgets(
       'Cenário: Dado formatadores recebidos, quando digito, então o texto passa por eles',
       (tester) async {
         final texto = TextEditingController();

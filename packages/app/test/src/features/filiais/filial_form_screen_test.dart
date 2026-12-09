@@ -474,5 +474,136 @@ void main() {
         expect(repository.pedidos, hasLength(1));
       },
     );
+    group('WhatsApp da página (RN62)', () {
+      final whatsapp = _campo('WhatsApp com DDD (opcional)');
+      final mensagem = _campo('Mensagem inicial');
+      final restaurar = find.text('Restaurar texto padrão');
+
+      testWidgets(
+        'Cenário: Dado uma filial nova, então o WhatsApp vem vazio, com o aviso de visibilidade e sem a mensagem',
+        (tester) async {
+          await abrir(tester);
+
+          expect(find.text('WhatsApp da página'), findsOneWidget);
+          expect(
+            find.text(
+              'Esse número fica visível para quem abrir a página desta filial.',
+            ),
+            findsOneWidget,
+          );
+          expect(whatsapp, findsOneWidget);
+          expect(mensagem, findsNothing);
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado uma filial nova, quando digito o WhatsApp, então ele ganha máscara e a mensagem aparece já com o texto padrão e o contador',
+        (tester) async {
+          await abrir(tester);
+
+          await tester.enterText(whatsapp, '11987654321');
+          await tester.pump();
+
+          expect(find.text('(11) 98765-4321'), findsOneWidget);
+          expect(find.text(mensagemWhatsappPadrao), findsOneWidget);
+          expect(
+            find.text('${mensagemWhatsappPadrao.length}/$whatsappMensagemMax'),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado o WhatsApp apagado, quando salvo, então a mensagem some e o request leva whatsapp nulo',
+        (tester) async {
+          await abrir(tester);
+          await preencher(tester);
+          await tester.enterText(whatsapp, '11987654321');
+          await tester.pump();
+
+          await tester.enterText(whatsapp, '');
+          await tester.pump();
+          expect(mensagem, findsNothing);
+          await enviar(tester);
+
+          expect(repository.pedidos.single.whatsapp, isNull);
+          expect(repository.pedidos.single.whatsappMensagem, isNull);
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado "(11) 1234", quando salvo, então o campo diz "Informe um WhatsApp válido com DDD." e nada é enviado',
+        (tester) async {
+          await abrir(tester);
+          await preencher(tester);
+
+          await tester.enterText(whatsapp, '111234');
+          await enviar(tester);
+
+          expect(
+            find.text('Informe um WhatsApp válido com DDD.'),
+            findsOneWidget,
+          );
+          expect(repository.pedidos, isEmpty);
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado uma mensagem personalizada, quando salvo, então o request leva o número e o texto',
+        (tester) async {
+          await abrir(tester);
+          await preencher(tester);
+          await tester.enterText(whatsapp, '11987654321');
+          await tester.pump();
+
+          await tester.enterText(mensagem, 'Oi! Quero o panfleto.');
+          await enviar(tester);
+
+          expect(repository.pedidos.single.whatsapp, '+5511987654321');
+          expect(
+            repository.pedidos.single.whatsappMensagem,
+            'Oi! Quero o panfleto.',
+          );
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado a mensagem igual ao padrão, quando salvo, então o request leva a mensagem nula',
+        (tester) async {
+          await abrir(tester);
+          await preencher(tester);
+          await tester.enterText(whatsapp, '11987654321');
+          await tester.pump();
+
+          await enviar(tester);
+
+          expect(repository.pedidos.single.whatsapp, '+5511987654321');
+          expect(repository.pedidos.single.whatsappMensagem, isNull);
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado uma filial com WhatsApp e mensagem própria, quando abro e restauro o padrão, então os campos vêm preenchidos e a mensagem volta ao padrão',
+        (tester) async {
+          await abrir(
+            tester,
+            filial: filialFakeComWhatsapp,
+            fake: FilialRepositoryFake(filiais: [filialFakeComWhatsapp]),
+          );
+
+          expect(find.text('(11) 98765-4321'), findsOneWidget);
+          expect(
+            find.text('Oi! Quero saber das ofertas da semana.'),
+            findsOneWidget,
+          );
+
+          await tester.ensureVisible(restaurar);
+          await tester.tap(restaurar);
+          await tester.pump();
+
+          expect(find.text(mensagemWhatsappPadrao), findsOneWidget);
+        },
+      );
+    });
   });
 }

@@ -11,20 +11,11 @@ import 'package:tabloide_web/src/features/perfil/perfil_estado.dart';
 import 'package:tabloide_core/tabloide_core.dart';
 import 'package:validatorless/validatorless.dart';
 
-final _naoDigito = RegExp(r'\D');
-
 const _ladoMaximoLogo = 1024.0;
 
 String _mascarar(String texto, TextInputFormatter formatador) => formatador
     .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: texto))
     .text;
-
-String _whatsappSemDdi(String whatsapp) {
-  final digitos = whatsapp.replaceAll(_naoDigito, '');
-  return digitos.length > 11 && digitos.startsWith('55')
-      ? digitos.substring(2)
-      : digitos;
-}
 
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
@@ -69,10 +60,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
       _email.text = lojista.email;
       _nome.text = lojista.nomeFantasia;
       _responsavel.text = lojista.nomeResponsavel;
-      _whatsapp.text = _mascarar(
-        _whatsappSemDdi(lojista.whatsapp),
-        CelularInputFormatter(),
-      );
+      _whatsapp.text = whatsappParaCampo(lojista.whatsapp);
       _cnpj.text = _mascarar(lojista.cnpj, CnpjAlfanumericoInputFormatter());
     }
   }

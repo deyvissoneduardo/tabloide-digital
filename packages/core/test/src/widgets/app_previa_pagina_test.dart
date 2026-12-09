@@ -518,4 +518,97 @@ void main() {
       },
     );
   });
+
+  group('Funcionalidade: botão de WhatsApp na prévia (RN63)', () {
+    final botao = find.byTooltip('Conversar no WhatsApp');
+
+    Future<void> desenharRolavel(
+      WidgetTester tester,
+      DadosPagina dados, {
+      VoidCallback? aoAbrirWhatsapp,
+    }) async {
+      await tester.binding.setSurfaceSize(const Size(420, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        montarComMarca(
+          AppPreviaRolavel(
+            aoAbrirWhatsapp: aoAbrirWhatsapp,
+            previa: AppPreviaPagina(
+              dados: dados,
+              categorias: dados.estrutura.categorias,
+              comBotaoWhatsapp: aoAbrirWhatsapp != null,
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets(
+      'Cenário: Dado o WhatsApp da filial, quando toco no botão, então aviso quem abre o link',
+      (tester) async {
+        var toques = 0;
+        await desenharRolavel(
+          tester,
+          _dados(),
+          aoAbrirWhatsapp: () => toques++,
+        );
+
+        await tester.tap(botao);
+
+        expect(toques, 1);
+        expect(
+          tester
+              .widget<Material>(
+                find.descendant(of: botao, matching: find.byType(Material)),
+              )
+              .color,
+          AppCores.whatsapp,
+        );
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado uma prévia maior que a tela, quando rolo, então o botão continua visível no mesmo lugar, por cima do conteúdo',
+      (tester) async {
+        await desenharRolavel(tester, _dados(), aoAbrirWhatsapp: () {});
+        final antes = tester.getCenter(botao);
+        final topoAntes = tester.getTopLeft(find.byType(AppPreviaPagina)).dy;
+
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -300),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.getTopLeft(find.byType(AppPreviaPagina)).dy,
+          lessThan(topoAntes),
+        );
+        expect(tester.getCenter(botao), antes);
+        expect(antes.dy, greaterThan(500), reason: 'canto inferior da tela');
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado o panfleto em exibição e o WhatsApp, então o botão também aparece',
+      (tester) async {
+        await desenharRolavel(
+          tester,
+          _dados(sePanfleto: true, panfleto: panfletoFake),
+          aoAbrirWhatsapp: () {},
+        );
+
+        expect(botao, findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado a filial sem WhatsApp, então a prévia não tem botão',
+      (tester) async {
+        await desenharRolavel(tester, _dados());
+
+        expect(botao, findsNothing);
+      },
+    );
+  });
 }

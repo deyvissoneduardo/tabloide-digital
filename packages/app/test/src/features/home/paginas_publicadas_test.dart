@@ -15,7 +15,7 @@ void main() {
       WidgetTester tester, {
       IdentidadeRepository? identidade,
     }) async {
-      tester.view.physicalSize = const Size(400, 2400);
+      tester.view.physicalSize = const Size(400, 2800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final repository = FilialRepositoryFake(
