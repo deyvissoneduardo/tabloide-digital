@@ -157,6 +157,21 @@ void main() {
           ),
         ),
         _cenario(
+          'Com WhatsApp da filial',
+          AppPreviaRolavel(
+            aoAbrirWhatsapp: () {},
+            previa: AppPreviaPagina(
+              dados: DadosPagina(
+                identidade: _identidade,
+                estrutura: estruturaFake,
+              ),
+              categorias: estruturaFake.categorias,
+              comBotaoWhatsapp: true,
+            ),
+          ),
+          altura: 640,
+        ),
+        _cenario(
           'Cores do lojista exatas',
           _Previa(
             DadosPagina(

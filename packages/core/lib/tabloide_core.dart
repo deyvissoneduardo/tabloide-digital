@@ -128,6 +128,8 @@ export 'src/widgets/app_logo_identidade.dart';
 export 'src/widgets/app_marca_cabecalho.dart';
 export 'src/widgets/app_marca_destaque.dart';
 export 'src/widgets/app_previa_banner.dart';
+export 'src/widgets/app_previa_botao_whatsapp.dart';
+export 'src/widgets/app_previa_rolavel.dart';
 export 'src/widgets/app_previa_cabecalho.dart';
 export 'src/widgets/app_previa_categoria.dart';
 export 'src/widgets/app_previa_grade_produtos.dart';

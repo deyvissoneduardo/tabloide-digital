@@ -31,3 +31,9 @@ String? whatsappDoCampo(String texto) {
   final digitos = texto.replaceAll(_naoDigito, '');
   return digitos.isEmpty ? null : '+55$digitos';
 }
+
+/// Link `wa.me` com a mensagem já preenchida, igual ao `linkWhatsapp` da
+/// página pública.
+String linkWhatsapp(String e164, String mensagem) =>
+    'https://wa.me/${e164.replaceAll(_naoDigito, '')}'
+    '?text=${Uri.encodeComponent(mensagem)}';

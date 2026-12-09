@@ -33,6 +33,13 @@ void main() {
       );
     }
 
+    test('Cenário: Dado número e mensagem com acento e quebra de linha, quando monto o link, então é o mesmo wa.me da página pública', () {
+      expect(
+        linkWhatsapp('+5511987654321', 'Olá!\nTudo bem?'),
+        'https://wa.me/5511987654321?text=Ol%C3%A1!%0ATudo%20bem%3F',
+      );
+    });
+
     test('Cenário: Dado a mensagem padrão, então ela é o mesmo texto da API (contrato)', () {
       expect(
         mensagemWhatsappPadrao,
