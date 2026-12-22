@@ -406,6 +406,48 @@ void _mainAparencia() {
       expect(controller.aparenciaEmEdicao.exibirNomeCategoria, isFalse);
     });
 
+    test('Cenário: Dado um link de loja inválido, quando edito, então podePublicar é false até corrigir (RN68)', () async {
+      configuracao.configuracao = configuracaoPaginaFake.copiar(
+        lojasApp: lojasAppSemLinkFake,
+      );
+      await controller.carregar('f1');
+      expect(controller.podePublicar, isFalse, reason: 'sem mudanças');
+
+      controller.editarAparencia((e) => e.comLinkIos('loja'));
+      expect(controller.temMudancas, isTrue);
+      expect(controller.podePublicar, isFalse);
+
+      controller.editarAparencia((e) => e.comLinkIos(lojasAppFake.ios.url!));
+      expect(controller.podePublicar, isTrue);
+
+      await controller.publicar();
+
+      expect(configuracao.pedidos.single.toJson(), {
+        'lojasApp': {'ios': lojasAppFake.ios.url},
+      });
+      expect(controller.temMudancas, isFalse);
+    });
+
+    test('Cenário: Dado 403 FUNCIONALIDADE_NAO_LIBERADA, quando publico, então recarrega e devolve a falha sem bloquear (RN67)', () async {
+      const falha = FalhaApi(
+        codigo: 'FUNCIONALIDADE_NAO_LIBERADA',
+        mensagem: 'Seu plano não tem esta funcionalidade.',
+      );
+      configuracao
+        ..configuracao = configuracaoPaginaFake.copiar(lojasApp: lojasAppFake)
+        ..falhaAoEditar = falha;
+      await controller.carregar('f1');
+      controller.editarAparencia((e) => e.comLinkAndroid(''));
+      configuracao.configuracao = configuracaoPaginaFake;
+
+      final resultado = await controller.publicar();
+
+      expect(resultado, const Failure<Falha, Nada>(falha));
+      expect(controller.bloqueado, isFalse);
+      expect(controller.temMudancas, isFalse);
+      expect(controller.aparenciaEmEdicao.androidLiberado, isFalse);
+    });
+
     test('Cenário: Dado ordem e aparência alteradas, quando descarto, então as duas voltam ao salvo e a revisão muda', () {
       final revisao = controller.revisaoAparencia;
       controller

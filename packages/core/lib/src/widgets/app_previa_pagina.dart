@@ -13,6 +13,7 @@ import 'package:tabloide_core/src/widgets/app_previa_botao_whatsapp.dart';
 import 'package:tabloide_core/src/widgets/app_previa_cabecalho.dart';
 import 'package:tabloide_core/src/widgets/app_previa_categoria.dart';
 import 'package:tabloide_core/src/widgets/app_previa_grade_produtos.dart';
+import 'package:tabloide_core/src/widgets/app_previa_lojas_app.dart';
 import 'package:tabloide_core/src/widgets/app_previa_panfleto.dart';
 
 class AppPreviaPagina extends StatelessWidget {
@@ -24,6 +25,7 @@ class AppPreviaPagina extends StatelessWidget {
     this.bytesLogoBanner,
     this.bytesFotoBanner,
     this.aoAbrirPdf,
+    this.aoAbrirLojaApp,
     this.comBotaoWhatsapp = false,
   });
 
@@ -38,6 +40,9 @@ class AppPreviaPagina extends StatelessWidget {
   final Uint8List? bytesFotoBanner;
 
   final VoidCallback? aoAbrirPdf;
+
+  /// Recebe o link do botão de loja de aplicativos tocado (RN69).
+  final ValueChanged<String>? aoAbrirLojaApp;
 
   /// Reserva espaço no fim para o botão flutuante de WhatsApp (que fica no
   /// `AppPreviaRolavel`) não cobrir o último item.
@@ -86,6 +91,11 @@ class AppPreviaPagina extends StatelessWidget {
                     identidade: dados.identidade,
                     cores: cores,
                   ),
+                AppPreviaLojasApp(
+                  lojas: configuracao.lojasApp,
+                  cores: cores,
+                  aoAbrir: aoAbrirLojaApp,
+                ),
                 if (exibePanfleto)
                   AppPreviaPanfleto(
                     panfleto: panfleto,

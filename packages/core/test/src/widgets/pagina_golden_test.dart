@@ -172,6 +172,30 @@ void main() {
           altura: 640,
         ),
         _cenario(
+          'Com as duas lojas de aplicativos',
+          _Previa(
+            DadosPagina(
+              identidade: _identidade,
+              estrutura: estruturaFake,
+              configuracao: _coresLojista.copiar(lojasApp: lojasAppFake),
+            ),
+          ),
+          altura: 640,
+        ),
+        _cenario(
+          'Com uma loja de aplicativos',
+          _Previa(
+            DadosPagina(
+              identidade: _identidade,
+              estrutura: estruturaFake,
+              configuracao: _coresLojista.copiar(
+                lojasApp: LojasAppResponse(android: lojasAppFake.android),
+              ),
+            ),
+          ),
+          altura: 640,
+        ),
+        _cenario(
           'Cores do lojista exatas',
           _Previa(
             DadosPagina(

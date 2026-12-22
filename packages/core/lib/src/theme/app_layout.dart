@@ -36,6 +36,8 @@ abstract final class AppLayout {
 
   static const ladoLogoPrevia = 64.0;
 
+  static const larguraBotaoLojaAppPrevia = 210.0;
+
   static const larguraCartaoProdutoPrevia = 156.0;
 
   static const colunasGradePrevia = 2;

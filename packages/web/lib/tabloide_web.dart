@@ -43,6 +43,7 @@ export 'src/features/login/login_estado.dart';
 export 'src/features/login/login_screen.dart';
 export 'src/features/login/services/auth_service_web.dart';
 export 'src/features/pagina/edicao_aparencia.dart';
+export 'src/features/pagina/links_lojas_app.dart';
 export 'src/features/pagina/pagina_controller.dart';
 export 'src/features/pagina/pagina_estado.dart';
 export 'src/features/pagina/services/pagina_service_web.dart';

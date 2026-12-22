@@ -6,6 +6,10 @@ String? _descricao(CampanhaResponse? campanha) => switch (campanha) {
   _ => null,
 };
 
+/// Loja não liberada nunca vai no pedido: a API recusaria tudo com 403 (RN67).
+bool _mudouLink(LojaAppResponse salva, LojaAppResponse nova) =>
+    salva.liberado && nova.liberado && salva.url != nova.url;
+
 final class ConfiguracaoPaginaRequest {
   const ConfiguracaoPaginaRequest._(this._campos);
 
@@ -26,11 +30,18 @@ final class ConfiguracaoPaginaRequest {
       for (final cor in CorPagina.values)
         if (salvo.cores[cor] != novo.cores[cor]) cor.name: novo.cores[cor],
     };
+    final lojasApp = <String, Object?>{
+      if (_mudouLink(salvo.lojasApp.android, novo.lojasApp.android))
+        'android': novo.lojasApp.android.url,
+      if (_mudouLink(salvo.lojasApp.ios, novo.lojasApp.ios))
+        'ios': novo.lojasApp.ios.url,
+    };
     return ConfiguracaoPaginaRequest._({
       if (banner.isNotEmpty) 'banner': banner,
       if (salvo.exibirNomeCategoria != novo.exibirNomeCategoria)
         'exibirNomeCategoria': novo.exibirNomeCategoria,
       if (cores.isNotEmpty) 'cores': cores,
+      if (lojasApp.isNotEmpty) 'lojasApp': lojasApp,
     });
   }
 

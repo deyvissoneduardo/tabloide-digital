@@ -133,6 +133,7 @@ export 'src/widgets/app_previa_rolavel.dart';
 export 'src/widgets/app_previa_cabecalho.dart';
 export 'src/widgets/app_previa_categoria.dart';
 export 'src/widgets/app_previa_grade_produtos.dart';
+export 'src/widgets/app_previa_lojas_app.dart';
 export 'src/widgets/app_previa_pagina.dart';
 export 'src/widgets/app_previa_panfleto.dart';
 export 'src/widgets/app_previa_produto.dart';

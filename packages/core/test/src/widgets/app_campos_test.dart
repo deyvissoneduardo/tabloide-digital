@@ -48,6 +48,32 @@ void main() {
     );
 
     testWidgets(
+      'Cenário: Dado uma ajuda, então ela aparece abaixo do campo e dá lugar ao erro',
+      (tester) async {
+        final texto = TextEditingController();
+        addTearDown(texto.dispose);
+        Widget campo({String? erro}) => _noFormulario(
+          GlobalKey<FormState>(),
+          AppCampoTexto(
+            controller: texto,
+            rotulo: 'Link',
+            icone: Icons.link,
+            ajuda: 'Ex.: https://…',
+            erro: erro,
+          ),
+        );
+
+        await tester.pumpWidget(campo());
+        expect(find.text('Ex.: https://…'), findsOneWidget);
+
+        await tester.pumpWidget(campo(erro: 'Link inválido'));
+        await tester.pumpAndSettle();
+        expect(find.text('Link inválido'), findsOneWidget);
+        expect(find.text('Ex.: https://…'), findsNothing);
+      },
+    );
+
+    testWidgets(
       'Cenário: Dado um erro vindo de fora (API), então ele aparece no campo mesmo sem validador',
       (tester) async {
         final texto = TextEditingController();

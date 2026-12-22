@@ -16,6 +16,30 @@ const configuracaoPaginaFake = ConfiguracaoPaginaResponse(
   cores: CoresPaginaResponse(primaria: '#C8102E', fundoBanner: '#0B3D91'),
 );
 
+const lojasAppFake = LojasAppResponse(
+  android: LojaAppResponse(
+    liberado: true,
+    url: 'https://play.google.com/store/apps/details?id=br.com.bompreco',
+  ),
+  ios: LojaAppResponse(
+    liberado: true,
+    url: 'https://apps.apple.com/br/app/bom-preco/id123456789',
+  ),
+);
+
+const lojasAppSemLinkFake = LojasAppResponse(
+  android: LojaAppResponse(liberado: true),
+  ios: LojaAppResponse(liberado: true),
+);
+
+LojaAppResponse _lojaEditada(
+  LojaAppResponse atual,
+  Map<String, Object?> pedido,
+  String loja,
+) => pedido.containsKey(loja)
+    ? LojaAppResponse(liberado: atual.liberado, url: pedido[loja] as String?)
+    : atual;
+
 final class ConfiguracaoPaginaRepositoryFake
     implements ConfiguracaoPaginaRepository {
   ConfiguracaoPaginaRepositoryFake({
@@ -157,6 +181,14 @@ final class ConfiguracaoPaginaRepositoryFake
         }
       }
       nova = nova.copiar(cores: resultado);
+    }
+    if (json['lojasApp'] case final Map<String, Object?> lojas) {
+      nova = nova.copiar(
+        lojasApp: LojasAppResponse(
+          android: _lojaEditada(nova.lojasApp.android, lojas, 'android'),
+          ios: _lojaEditada(nova.lojasApp.ios, lojas, 'ios'),
+        ),
+      );
     }
     return nova;
   }

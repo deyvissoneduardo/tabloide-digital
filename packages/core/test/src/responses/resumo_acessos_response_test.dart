@@ -133,5 +133,48 @@ void main() {
         throwsFormatException,
       );
     });
+
+    for (final (nome, valor, android, ios) in <(String, Object?, int?, int?)>[
+      ('das duas lojas', {'android': 42, 'ios': 0}, 42, 0),
+      ('só do Android', {'android': 42}, 42, null),
+      ('só do iOS', {'ios': 17}, null, 17),
+    ]) {
+      test(
+        'Cenário: Dado cliques $nome, quando leio, então só a loja enviada tem número (RN71)',
+        () {
+          final cliques = ResumoAcessosResponse.fromJson(
+            corpoResumoAcessos()..['cliquesLojasApp'] = valor,
+          ).cliquesLojasApp;
+
+          expect(cliques?.android, android);
+          expect(cliques?.ios, ios);
+        },
+      );
+    }
+
+    for (final (nome, valor) in <(String, Object?)>[
+      ('null', null),
+      ('vazio', <String, Object?>{}),
+      ('de outro tipo', 5),
+    ]) {
+      test(
+        'Cenário: Dado cliquesLojasApp $nome, quando leio, então não há cliques para mostrar',
+        () {
+          expect(
+            ResumoAcessosResponse.fromJson(
+              corpoResumoAcessos()..['cliquesLojasApp'] = valor,
+            ).cliquesLojasApp,
+            isNull,
+          );
+        },
+      );
+    }
+
+    test('Cenário: Dado uma API antiga sem cliquesLojasApp, quando leio, então não há cliques para mostrar', () {
+      expect(
+        ResumoAcessosResponse.fromJson(corpoResumoAcessos()).cliquesLojasApp,
+        isNull,
+      );
+    });
   });
 }
