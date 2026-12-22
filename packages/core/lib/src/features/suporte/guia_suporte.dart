@@ -78,7 +78,7 @@ const guiaSuporte = <TopicoSuporte>[
     passos: [
       'Na aba Produtos, toque em "Categorias".',
       'Toque em "Nova categoria", dê um nome e toque em "Salvar categoria".',
-      'Para mudar o nome, abra o menu da categoria e toque em "Renomear".',
+      'Para mudar o nome, abra o menu da categoria e toque em "Renomear" ou "Editar".',
     ],
     dicas: [
       'Crie as categorias antes dos produtos: todo produto precisa de uma.',

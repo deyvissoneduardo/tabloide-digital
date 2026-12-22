@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tabloide_core/src/responses/categoria_response.dart';
 
-enum AcaoCategoria { renomear, excluir }
+enum AcaoCategoria { renomear, link, excluir }
 
 String _contagem(int quantidade, String singular, String plural) =>
     '$quantidade ${quantidade == 1 ? singular : plural}';
@@ -12,11 +12,15 @@ class AppCartaoCategoria extends StatelessWidget {
     required this.categoria,
     this.aoTocar,
     this.aoEscolherAcao,
+    this.linkLiberado = false,
   });
 
   final CategoriaResponse categoria;
   final VoidCallback? aoTocar;
   final ValueChanged<AcaoCategoria>? aoEscolherAcao;
+
+  /// Com o link liberado, a tela edita mais que o nome: "Editar".
+  final bool linkLiberado;
 
   @override
   Widget build(BuildContext context) {
@@ -43,10 +47,15 @@ class AppCartaoCategoria extends StatelessWidget {
                 tooltip: 'Ações da categoria ${categoria.nome}',
                 onSelected: aoEscolherAcao,
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: AcaoCategoria.renomear,
-                    child: Text('Renomear'),
+                    child: Text(linkLiberado ? 'Editar' : 'Renomear'),
                   ),
+                  if (categoria.link != null)
+                    const PopupMenuItem(
+                      value: AcaoCategoria.link,
+                      child: Text('Link e QR Code'),
+                    ),
                   PopupMenuItem(
                     value: AcaoCategoria.excluir,
                     enabled: categoria.podeExcluir,

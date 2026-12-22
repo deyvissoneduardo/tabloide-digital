@@ -9,6 +9,7 @@ Widget _cartao({
   SituacaoPaginaFilial situacao = SituacaoPaginaFilial.produtos,
   int produtosNoAr = 12,
   bool contaAtiva = true,
+  bool qrCodeAtivo = true,
   bool comQr = true,
   bool qrCodeFalhou = false,
   VoidCallback? aoAbrir,
@@ -22,6 +23,7 @@ Widget _cartao({
       situacao: situacao,
       produtosNoAr: produtosNoAr,
       contaAtiva: contaAtiva,
+      qrCodeAtivo: qrCodeAtivo,
       qrCode: comQr ? pngQrCodeFake : null,
       qrCodeFalhou: qrCodeFalhou,
       aoAbrir: aoAbrir ?? () {},
@@ -68,6 +70,17 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('https://tabloide.app/f/k7Qm2xPa'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado o QR Code da filial desligado (RN80), então aparece o alerta; ligado, não',
+      (tester) async {
+        await tester.pumpWidget(_cartao());
+        expect(find.byType(AppAvisoFilialForaDoAr), findsNothing);
+
+        await tester.pumpWidget(_cartao(qrCodeAtivo: false));
+        expect(find.byType(AppAvisoFilialForaDoAr), findsOneWidget);
       },
     );
 

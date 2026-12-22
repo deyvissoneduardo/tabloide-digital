@@ -10,7 +10,23 @@ import 'package:tabloide_core/testing.dart';
 
 HomeController controllerDeTeste({
   HomeRepository repository = const HomeRepositoryFake(atraso: Duration.zero),
-}) => HomeController(HomeServiceApp(repository));
+  FuncionalidadesRepository? funcionalidades,
+}) => HomeController(
+  HomeServiceApp(
+    repository,
+    funcionalidades ?? FuncionalidadesRepositoryFake(),
+  ),
+);
+
+LinkItemServiceApp linkItemServiceDeTeste({
+  LinkItemRepository? links,
+  FuncionalidadesRepository? funcionalidades,
+  LojistaRepository? lojista,
+}) => LinkItemServiceApp(
+  links ?? LinkItemRepositoryFake(),
+  funcionalidades ?? FuncionalidadesRepositoryFake(),
+  lojista ?? LojistaRepositoryFake(),
+);
 
 AcessosController acessosControllerDeTeste({
   Analytics? analytics,
@@ -101,8 +117,10 @@ CategoriasController categoriasControllerDeTeste({
 CategoriaFormController categoriaFormControllerDeTeste({
   Analytics? analytics,
   CategoriaRepository? repository,
+  LinkItemServiceApp? links,
 }) => CategoriaFormController(
   CategoriaServiceApp(repository ?? CategoriaRepositoryFake()),
+  links ?? linkItemServiceDeTeste(),
   analytics ?? AnalyticsFake(),
 );
 
@@ -116,8 +134,10 @@ ProdutosController produtosControllerDeTeste({ProdutoRepository? repository}) =>
 ProdutoFormController produtoFormControllerDeTeste({
   Analytics? analytics,
   ProdutoRepository? repository,
+  LinkItemServiceApp? links,
 }) => ProdutoFormController(
   ProdutoServiceApp(repository ?? ProdutoRepositoryFake()),
+  links ?? linkItemServiceDeTeste(),
   analytics ?? AnalyticsFake(),
 );
 
@@ -224,7 +244,16 @@ Widget montarTela(
   PaginasPublicadasController? paginasPublicadas,
   AcessosController? acessos,
   LinkServiceApp? linkService,
+  FuncionalidadesRepository? funcionalidades,
+  LinkItemRepository? links,
+  LojistaRepository? lojista,
+  ArquivoServiceApp? arquivos,
 }) {
+  final linksDaTela = linkItemServiceDeTeste(
+    links: links,
+    funcionalidades: funcionalidades,
+    lojista: lojista,
+  );
   final sessaoDaTela = sessao ?? sessaoDeTeste();
   final repository =
       filialRepository ?? FilialRepositoryFake(filiais: [filialFake]);
@@ -240,7 +269,13 @@ Widget montarTela(
     providers: [
       Provider<Sessao>.value(value: sessaoDaTela),
       Provider<Analytics>.value(value: analytics ?? AnalyticsFake()),
-      _notificador(home, controllerDeTeste),
+      _notificador(
+        home,
+        () => controllerDeTeste(funcionalidades: funcionalidades),
+      ),
+      ChangeNotifierProvider(create: (_) => LinkItemController(linksDaTela)),
+      ChangeNotifierProvider(create: (_) => QrCodesController(linksDaTela)),
+      Provider<ArquivoServiceApp>.value(value: arquivos ?? ArquivoServiceApp()),
       _notificador(login, () => loginControllerDeTeste(sessao: sessaoDaTela)),
       _notificador(
         cadastro,
@@ -272,7 +307,10 @@ Widget montarTela(
       ),
       _notificador(
         categoriaForm,
-        () => categoriaFormControllerDeTeste(repository: categoriasDaTela),
+        () => categoriaFormControllerDeTeste(
+          repository: categoriasDaTela,
+          links: linksDaTela,
+        ),
       ),
       _notificador(
         produtos,
@@ -280,7 +318,10 @@ Widget montarTela(
       ),
       _notificador(
         produtoForm,
-        () => produtoFormControllerDeTeste(repository: produtosDaTela),
+        () => produtoFormControllerDeTeste(
+          repository: produtosDaTela,
+          links: linksDaTela,
+        ),
       ),
       Provider<ProdutoServiceApp>.value(
         value: ProdutoServiceApp(produtosDaTela),
@@ -345,3 +386,21 @@ Future<void> precarregarLogo(WidgetTester tester) => tester.runAsync(
       precacheImage(AppMarca.logo, elemento),
   ]),
 );
+
+/// Guarda o nome de cada arquivo entregue, sem abrir o sistema.
+ArquivoServiceApp arquivosDeTeste(List<String> entregues) => ArquivoServiceApp(
+  salvarNoSistema: (arquivo) async {
+    entregues.add(arquivo.nome);
+    return Uri.parse('file:///${arquivo.nome}');
+  },
+  compartilharNoSistema: (params) async {
+    entregues.addAll(params.fileNameOverrides ?? const []);
+    return ShareResult.unavailable;
+  },
+);
+
+/// No app, o arquivo baixado ainda pede o destino.
+Future<void> concluirDownload(WidgetTester tester) async {
+  await tester.tap(find.text('Salvar no aparelho'));
+  await tester.pumpAndSettle();
+}

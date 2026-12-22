@@ -15,6 +15,10 @@ import 'package:tabloide_app/src/features/home/paginas_publicadas_controller.dar
 import 'package:tabloide_app/src/features/home/services/home_service_app.dart';
 import 'package:tabloide_app/src/features/home/plataforma/link_service_app.dart';
 import 'package:tabloide_app/src/features/home/services/paginas_publicadas_service_app.dart';
+import 'package:tabloide_app/src/features/links/link_item_controller.dart';
+import 'package:tabloide_app/src/features/links/qr_codes_controller.dart';
+import 'package:tabloide_app/src/features/links/plataforma/arquivo_service_app.dart';
+import 'package:tabloide_app/src/features/links/services/link_item_service_app.dart';
 import 'package:tabloide_app/src/features/login/login_controller.dart';
 import 'package:tabloide_app/src/features/login/services/auth_service_app.dart';
 import 'package:tabloide_app/src/features/pagina/pagina_controller.dart';
@@ -93,6 +97,20 @@ List<SingleChildWidget> providersApp() => [
       context.read<Analytics>(),
     ),
   ),
+  Provider<LinkItemServiceApp>(
+    create: (context) => LinkItemServiceApp(
+      context.read<LinkItemRepository>(),
+      context.read<FuncionalidadesRepository>(),
+      context.read<LojistaRepository>(),
+    ),
+  ),
+  ChangeNotifierProvider<LinkItemController>(
+    create: (context) => LinkItemController(context.read<LinkItemServiceApp>()),
+  ),
+  ChangeNotifierProvider<QrCodesController>(
+    create: (context) => QrCodesController(context.read<LinkItemServiceApp>()),
+  ),
+  Provider<ArquivoServiceApp>(create: (_) => ArquivoServiceApp()),
   Provider<CategoriaServiceApp>(
     create: (context) =>
         CategoriaServiceApp(context.read<CategoriaRepository>()),
@@ -104,6 +122,7 @@ List<SingleChildWidget> providersApp() => [
   ChangeNotifierProvider<CategoriaFormController>(
     create: (context) => CategoriaFormController(
       context.read<CategoriaServiceApp>(),
+      context.read<LinkItemServiceApp>(),
       context.read<Analytics>(),
     ),
   ),
@@ -116,6 +135,7 @@ List<SingleChildWidget> providersApp() => [
   ChangeNotifierProvider<ProdutoFormController>(
     create: (context) => ProdutoFormController(
       context.read<ProdutoServiceApp>(),
+      context.read<LinkItemServiceApp>(),
       context.read<Analytics>(),
     ),
   ),
@@ -151,7 +171,10 @@ List<SingleChildWidget> providersApp() => [
   Provider<SeletorPdf>(create: (_) => const SeletorPdf()),
   Provider<ImagePicker>(create: (_) => ImagePicker()),
   Provider<HomeService>(
-    create: (context) => HomeServiceApp(context.read<HomeRepository>()),
+    create: (context) => HomeServiceApp(
+      context.read<HomeRepository>(),
+      context.read<FuncionalidadesRepository>(),
+    ),
   ),
   Provider<AcessosServiceApp>(
     create: (context) => AcessosServiceApp(context.read<AcessosRepository>()),

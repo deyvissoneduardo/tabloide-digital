@@ -6,7 +6,7 @@ import 'package:tabloide_core/src/responses/produto_response.dart';
 import 'package:tabloide_core/src/theme/app_icones.dart';
 import 'package:tabloide_core/src/theme/app_raios.dart';
 
-enum AcaoProduto { editar, excluir }
+enum AcaoProduto { editar, link, excluir }
 
 class AppCartaoProduto extends StatelessWidget {
   const AppCartaoProduto({
@@ -76,6 +76,11 @@ class AppCartaoProduto extends StatelessWidget {
                     const PopupMenuItem(
                       value: AcaoProduto.editar,
                       child: Text('Editar'),
+                    ),
+                  if (produto.link != null)
+                    const PopupMenuItem(
+                      value: AcaoProduto.link,
+                      child: Text('Link e QR Code'),
                     ),
                   const PopupMenuItem(
                     value: AcaoProduto.excluir,

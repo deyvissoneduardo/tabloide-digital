@@ -1,6 +1,5 @@
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
-import 'package:tabloide_app/tabloide_app.dart';
 
 import '../../../helpers/montar.dart';
 
@@ -16,9 +15,9 @@ void main() {
       }
     },
     builder: () => GoldenTestGroup(
-      columns: SecaoPainel.values.length,
+      columns: controllerDeTeste().secoes.length,
       children: [
-        for (final secao in SecaoPainel.values)
+        for (final secao in controllerDeTeste().secoes)
           GoldenTestScenario(
             name: 'Seção ${secao.name}',
             constraints: const BoxConstraints.tightFor(width: 360, height: 800),

@@ -5,6 +5,7 @@ import 'package:tabloide_app/src/features/categorias/categorias_controller.dart'
 import 'package:tabloide_app/src/features/categorias/categorias_estado.dart';
 import 'package:tabloide_app/src/features/categorias/categorias_screen.dart';
 import 'package:tabloide_app/src/features/filiais/filiais_controller.dart';
+import 'package:tabloide_app/src/features/links/link_item_screen.dart';
 import 'package:tabloide_app/src/features/produtos/produto_form_screen.dart';
 import 'package:tabloide_app/src/features/produtos/produtos_controller.dart';
 import 'package:tabloide_app/src/features/produtos/produtos_estado.dart';
@@ -60,6 +61,16 @@ class _SecaoProdutosState extends State<SecaoProdutos> {
         await _abrir(
           'produto_form',
           ProdutoFormScreen(filialId: filial.id, produto: produto),
+        );
+      case AcaoProduto.link:
+        final link = produto.link;
+        if (link == null) return;
+        await _abrir(
+          'link_item',
+          LinkItemScreen(
+            filialId: filial.id,
+            item: ItemDoLink.produto(produto, link),
+          ),
         );
       case AcaoProduto.excluir:
         await _excluir(produto);

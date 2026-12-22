@@ -12,6 +12,10 @@ final class _ServicoDeTeste implements HomeService {
   @override
   Future<Either<Falha, ResumoPainel>> buscarResumo(List<String> filialIds) =>
       _repository.buscarResumo(filialIds);
+
+  @override
+  Future<Either<Falha, FuncionalidadesResponse>> buscarFuncionalidades() =>
+      FuncionalidadesRepositoryFake().obter();
 }
 
 void main() {

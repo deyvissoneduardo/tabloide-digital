@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:tabloide_core/tabloide_core.dart';
 import 'package:tabloide_web/src/features/filiais/widgets/secao_filiais.dart';
 import 'package:tabloide_web/src/features/home/widgets/resumo_inicio.dart';
+import 'package:tabloide_web/src/features/links/widgets/secao_qr_codes.dart';
 import 'package:tabloide_web/src/features/pagina/pagina_controller.dart';
 import 'package:tabloide_web/src/features/pagina/widgets/secao_pagina.dart';
 import 'package:tabloide_web/src/features/panfletos/widgets/secao_panfletos.dart';
@@ -10,8 +11,21 @@ import 'package:tabloide_web/src/features/perfil/perfil_screen.dart';
 import 'package:tabloide_web/src/features/produtos/widgets/secao_produtos.dart';
 import 'package:tabloide_web/src/features/suporte/suporte_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<HomeController>().carregarFuncionalidades();
+    });
+  }
 
   Future<bool> _podeSairDaPagina(BuildContext context) async {
     final home = context.read<HomeController>();
@@ -50,6 +64,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<HomeController>();
+    final secoes = controller.secoes;
     final classe = ClasseTamanho.de(context);
     final conteudo = switch (controller.secao) {
       SecaoPainel.inicio => const ResumoInicio(),
@@ -57,6 +72,7 @@ class HomeScreen extends StatelessWidget {
       SecaoPainel.panfletos => const SecaoPanfletos(),
       SecaoPainel.produtos => const SecaoProdutos(),
       SecaoPainel.pagina => const SecaoPagina(),
+      SecaoPainel.qrCodes => const SecaoQrCodes(),
     };
 
     if (classe == ClasseTamanho.compacto) {
@@ -78,10 +94,10 @@ class HomeScreen extends StatelessWidget {
         ),
         body: conteudo,
         bottomNavigationBar: NavigationBar(
-          selectedIndex: controller.secao.index,
-          onDestinationSelected: _selecionar(context),
+          selectedIndex: secoes.indexOf(controller.secao),
+          onDestinationSelected: _selecionar(context, secoes),
           destinations: [
-            for (final s in SecaoPainel.values)
+            for (final s in secoes)
               NavigationDestination(
                 icon: Icon(s.icone),
                 selectedIcon: Icon(s.iconeSelecionado),
@@ -142,10 +158,10 @@ class HomeScreen extends StatelessWidget {
                       ],
               ),
             ),
-            selectedIndex: controller.secao.index,
-            onDestinationSelected: _selecionar(context),
+            selectedIndex: secoes.indexOf(controller.secao),
+            onDestinationSelected: _selecionar(context, secoes),
             destinations: [
-              for (final s in SecaoPainel.values)
+              for (final s in secoes)
                 NavigationRailDestination(
                   icon: Icon(s.icone),
                   selectedIcon: Icon(s.iconeSelecionado),
@@ -169,10 +185,13 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  ValueChanged<int> _selecionar(BuildContext context) => (i) async {
+  ValueChanged<int> _selecionar(
+    BuildContext context,
+    List<SecaoPainel> secoes,
+  ) => (i) async {
     final home = context.read<HomeController>();
     final analytics = context.read<Analytics>();
-    final destino = SecaoPainel.values[i];
+    final destino = secoes[i];
     if (destino != SecaoPainel.pagina && !await _podeSairDaPagina(context)) {
       return;
     }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:tabloide_web/src/features/links/services/link_item_service_web.dart';
 import 'package:tabloide_web/src/features/produtos/produto_form_estado.dart';
 import 'package:tabloide_web/src/features/produtos/services/produto_service_web.dart';
 import 'package:tabloide_core/tabloide_core.dart';
@@ -16,9 +17,11 @@ String? _campoDoCodigo(String codigo) => switch (codigo) {
 };
 
 class ProdutoFormController extends ChangeNotifier {
-  ProdutoFormController(this._service, this._analytics);
+  ProdutoFormController(this._service, this._links, this._analytics);
 
   final ProdutoServiceWeb _service;
+
+  final LinkItemServiceWeb _links;
 
   final Analytics _analytics;
 
@@ -27,12 +30,17 @@ class ProdutoFormController extends ChangeNotifier {
   FotoEscolhida? _foto;
   bool _fotoRemovida = false;
   ProdutoResponse? _atualizado;
+  bool _linkLiberado = false;
+  int _abertura = 0;
 
   ProdutoFormEstado get estado => _estado;
 
   FotoEscolhida? get foto => _foto;
 
   bool get fotoRemovida => _fotoRemovida;
+
+  /// Só depois de a API confirmar: a chave do link nunca trava o cadastro.
+  bool get linkLiberado => _linkLiberado;
 
   bool get temErroNosCampos => _errosDosCampos.isNotEmpty;
 
@@ -41,6 +49,18 @@ class ProdutoFormController extends ChangeNotifier {
     _errosDosCampos = const {};
     _foto = null;
     _fotoRemovida = false;
+    _linkLiberado = false;
+    _abertura++;
+  }
+
+  Future<void> carregarLiberacao() async {
+    final abertura = _abertura;
+    final resultado = await _links.funcionalidades();
+    if (abertura != _abertura) return;
+    if (resultado case Success(:final valor) when valor.linkProduto) {
+      _linkLiberado = true;
+      notifyListeners();
+    }
   }
 
   String? erroDoCampo(String campo) =>
@@ -97,6 +117,9 @@ class ProdutoFormController extends ChangeNotifier {
           :final mensagem,
           :final campos,
         )) {
+          if (codigo == FuncionalidadesResponse.codigoNaoLiberada) {
+            _linkLiberado = false;
+          }
           _errosDosCampos = {
             ...campos,
             ?_campoDoCodigo(codigo): [mensagem],

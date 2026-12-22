@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tabloide_app/src/features/filiais/widgets/secao_filiais.dart';
 import 'package:tabloide_app/src/features/home/widgets/resumo_inicio.dart';
+import 'package:tabloide_app/src/features/links/widgets/secao_qr_codes.dart';
 import 'package:tabloide_app/src/features/pagina/pagina_controller.dart';
 import 'package:tabloide_app/src/features/pagina/widgets/secao_pagina.dart';
 import 'package:tabloide_app/src/features/panfletos/widgets/secao_panfletos.dart';
@@ -10,8 +11,21 @@ import 'package:tabloide_app/src/features/produtos/widgets/secao_produtos.dart';
 import 'package:tabloide_app/src/features/suporte/suporte_screen.dart';
 import 'package:tabloide_core/tabloide_core.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<HomeController>().carregarFuncionalidades();
+    });
+  }
 
   Future<bool> _podeSairDaPagina(BuildContext context) async {
     final home = context.read<HomeController>();
@@ -60,7 +74,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secao = context.watch<HomeController>().secao;
+    final HomeController(:secao, :secoes) = context.watch<HomeController>();
     return Scaffold(
       appBar: AppBar(
         titleSpacing: AppEspacamentos.md,
@@ -84,13 +98,13 @@ class HomeScreen extends StatelessWidget {
         SecaoPainel.panfletos => const SecaoPanfletos(),
         SecaoPainel.produtos => const SecaoProdutos(),
         SecaoPainel.pagina => const SecaoPagina(),
+        SecaoPainel.qrCodes => const SecaoQrCodes(),
       },
       bottomNavigationBar: NavigationBar(
-        selectedIndex: secao.index,
-        onDestinationSelected: (i) =>
-            _selecionar(context, SecaoPainel.values[i]),
+        selectedIndex: secoes.indexOf(secao),
+        onDestinationSelected: (i) => _selecionar(context, secoes[i]),
         destinations: [
-          for (final s in SecaoPainel.values)
+          for (final s in secoes)
             NavigationDestination(
               icon: Icon(s.icone),
               selectedIcon: Icon(s.iconeSelecionado),
