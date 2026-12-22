@@ -13,6 +13,7 @@ final class FilialResponse {
     this.sePanfleto = false,
     this.whatsapp,
     this.whatsappMensagem,
+    this.qrCodeAtivo = true,
   });
 
   factory FilialResponse.fromJson(Object? json) => switch (json) {
@@ -40,6 +41,7 @@ final class FilialResponse {
         sePanfleto: sePanfleto,
         whatsapp: _textoOpcional(mapa['whatsapp']),
         whatsappMensagem: _textoOpcional(mapa['whatsappMensagem']),
+        qrCodeAtivo: mapa['qrCodeAtivo'] != false,
       ),
     _ => throw const FormatException('Filial fora do formato esperado'),
   };
@@ -68,6 +70,25 @@ final class FilialResponse {
   /// `null` = a página usa `mensagemWhatsappPadrao`.
   final String? whatsappMensagem;
 
+  /// `false` = a página da filial e todos os links dela estão fora do ar
+  /// (RN80). Ausente na resposta = `true`.
+  final bool qrCodeAtivo;
+
+  FilialResponse comQrCodeAtivo({required bool qrCodeAtivo}) => FilialResponse(
+    id: id,
+    nome: nome,
+    endereco: endereco,
+    fusoHorario: fusoHorario,
+    codigoPublico: codigoPublico,
+    urlPublica: urlPublica,
+    criadaEm: criadaEm,
+    atualizadaEm: atualizadaEm,
+    sePanfleto: sePanfleto,
+    whatsapp: whatsapp,
+    whatsappMensagem: whatsappMensagem,
+    qrCodeAtivo: qrCodeAtivo,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is FilialResponse &&
@@ -81,7 +102,8 @@ final class FilialResponse {
       other.atualizadaEm == atualizadaEm &&
       other.sePanfleto == sePanfleto &&
       other.whatsapp == whatsapp &&
-      other.whatsappMensagem == whatsappMensagem;
+      other.whatsappMensagem == whatsappMensagem &&
+      other.qrCodeAtivo == qrCodeAtivo;
 
   @override
   int get hashCode => Object.hash(
@@ -96,6 +118,7 @@ final class FilialResponse {
     sePanfleto,
     whatsapp,
     whatsappMensagem,
+    qrCodeAtivo,
   );
 
   @override

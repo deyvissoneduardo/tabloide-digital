@@ -126,6 +126,14 @@ void main() {
           isA<EstruturaRepositoryApi>(),
           reason: 'a seção Página fala com a API de verdade',
         );
+        expect(
+          contexto.read<FuncionalidadesRepository>(),
+          isA<FuncionalidadesRepositoryApi>(),
+        );
+        expect(
+          contexto.read<LinkItemRepository>(),
+          isA<LinkItemRepositoryApi>(),
+        );
         expect(contexto.read<Sessao>().ativa, isFalse);
       },
     );

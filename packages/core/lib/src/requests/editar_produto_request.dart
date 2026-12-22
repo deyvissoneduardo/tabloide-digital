@@ -21,6 +21,7 @@ final class EditarProdutoRequest {
       observacao: atual.observacao,
       dataInicio: vigencia.dataInicio,
       dataLimite: vigencia.dataLimite,
+      linkAtivo: novo.linkAtivo == null ? null : atual.link != null,
     ).toJson();
     final depois = novo.toJson();
     if (!vigencia.podeAlterarInicio || novo.dataInicio == null) {
