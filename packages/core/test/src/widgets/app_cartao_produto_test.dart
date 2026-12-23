@@ -30,10 +30,9 @@ void main() {
         );
 
         expect(find.text('Arroz Tipo 1 · 5kg'), findsOneWidget);
-        expect(
-          find.text('de R\$ 26,49 por R\$ 21,99\nVigente · válido até 25/10'),
-          findsOneWidget,
-        );
+        expect(find.text('de R\$ 26,49 por R\$ 21,99'), findsOneWidget);
+        expect(find.text('Em vigência'), findsOneWidget);
+        expect(find.text('válido até 25/10'), findsOneWidget);
         expect(find.bySemanticsLabel('Foto de Arroz Tipo 1'), findsOneWidget);
       },
     );
@@ -59,11 +58,25 @@ void main() {
         );
 
         expect(find.text('Suco'), findsOneWidget);
+        expect(find.text('R\$ 5,99'), findsOneWidget);
+        expect(find.text('Agendado'), findsOneWidget);
         expect(
-          find.text('R\$ 5,99\nAgendado para 01/11/2026 · sem data limite'),
+          find.text('começa em 01/11/2026 · sem data limite'),
           findsOneWidget,
         );
         expect(find.byIcon(Icons.sell_outlined), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado um produto vencido, então mostra o selo "Vencido" e quando venceu',
+      (tester) async {
+        await tester.pumpWidget(
+          montarComMarca(AppCartaoProduto(produto: produtoFakeVencido)),
+        );
+
+        expect(find.text('Vencido'), findsOneWidget);
+        expect(find.text('venceu em 15/10/2026'), findsOneWidget);
       },
     );
 

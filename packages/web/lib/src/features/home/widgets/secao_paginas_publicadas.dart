@@ -125,6 +125,7 @@ class _SecaoPaginasPublicadasState extends State<SecaoPaginasPublicadas> {
                             ),
                             produtosNoAr: resumo?.produtosVigentes ?? 0,
                             contaAtiva: contexto.contaAtiva,
+                            qrCodeAtivo: filial.qrCodeAtivo,
                             qrCode: controller.qrCodes[filial.id],
                             qrCodeFalhou: controller.qrCodesComFalha.contains(
                               filial.id,

@@ -110,6 +110,12 @@ class _ConteudoAcessos extends StatelessWidget {
         ],
       ),
     );
+    final cliquesLojasApp = [
+      if (resumo.cliquesLojasApp?.android case final cliques?)
+        AppIndicadorNumero(rotulo: 'Cliques no Google Play', valor: cliques),
+      if (resumo.cliquesLojasApp?.ios case final cliques?)
+        AppIndicadorNumero(rotulo: 'Cliques na App Store', valor: cliques),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppEspacamentos.sm,
@@ -157,6 +163,17 @@ class _ConteudoAcessos extends StatelessWidget {
           Text(
             'Cadastre o WhatsApp de uma filial para ver os cliques.',
             style: suave,
+          ),
+        if (cliquesLojasApp.isNotEmpty)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppEspacamentos.sm,
+              children: [
+                for (final indicador in cliquesLojasApp)
+                  Expanded(child: indicador),
+              ],
+            ),
           ),
         _Cartao(
           child: Column(

@@ -11,6 +11,7 @@ final class ResumoAcessosResponse {
     required this.pico,
     this.cliquesWhatsapp = 0,
     this.taxaCliqueWhatsapp,
+    this.cliquesLojasApp,
   });
 
   factory ResumoAcessosResponse.fromJson(Object? json) => switch (json) {
@@ -40,6 +41,7 @@ final class ResumoAcessosResponse {
           final num taxa => taxa.toDouble(),
           _ => null,
         },
+        cliquesLojasApp: CliquesLojasAppResponse.ler(mapa['cliquesLojasApp']),
       ),
     _ => throw const FormatException('Resumo de acessos fora do formato'),
   };
@@ -64,6 +66,27 @@ final class ResumoAcessosResponse {
   /// Percentual (cliques / acessos) com 1 casa; `null` quando não há acessos.
   /// Pode passar de 100%.
   final double? taxaCliqueWhatsapp;
+
+  /// Cliques nos botões das lojas de aplicativos (RN71); `null` = não mostrar.
+  final CliquesLojasAppResponse? cliquesLojasApp;
+}
+
+/// A API só manda a loja liberada: `null` numa loja = sem indicador dela.
+final class CliquesLojasAppResponse {
+  const CliquesLojasAppResponse({this.android, this.ios});
+
+  /// `null` sem nenhuma loja liberada ou com uma API antiga.
+  static CliquesLojasAppResponse? ler(Object? json) {
+    if (json is! Map<dynamic, dynamic>) return null;
+    final android = _inteiroOuNulo(json['android']);
+    final ios = _inteiroOuNulo(json['ios']);
+    if (android == null && ios == null) return null;
+    return CliquesLojasAppResponse(android: android, ios: ios);
+  }
+
+  final int? android;
+
+  final int? ios;
 }
 
 final class AcessosFilialResponse {
@@ -175,6 +198,8 @@ final class PicoAcessosResponse {
 
   final List<int>? porDiaSemana;
 }
+
+int? _inteiroOuNulo(Object? valor) => valor is int ? valor : null;
 
 int _inteiroOuZero(Object? valor) => valor is int ? valor : 0;
 

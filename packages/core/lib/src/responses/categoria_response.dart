@@ -1,4 +1,5 @@
 import 'package:tabloide_core/src/features/categorias/models/contagem_produtos.dart';
+import 'package:tabloide_core/src/responses/link_item_response.dart';
 
 final class CategoriaResponse {
   const CategoriaResponse({
@@ -8,17 +9,19 @@ final class CategoriaResponse {
     required this.podeExcluir,
     required this.criadoEm,
     required this.atualizadoEm,
+    this.link,
   });
 
   factory CategoriaResponse.fromJson(Object? json) => switch (json) {
     {
-      'id': final String id,
-      'nome': final String nome,
-      'produtos': final Object produtos,
-      'podeExcluir': final bool podeExcluir,
-      'criadoEm': final String criadoEm,
-      'atualizadoEm': final String atualizadoEm,
-    } =>
+          'id': final String id,
+          'nome': final String nome,
+          'produtos': final Object produtos,
+          'podeExcluir': final bool podeExcluir,
+          'criadoEm': final String criadoEm,
+          'atualizadoEm': final String atualizadoEm,
+        } &&
+        final Map<dynamic, dynamic> mapa =>
       CategoriaResponse(
         id: id,
         nome: nome,
@@ -26,6 +29,7 @@ final class CategoriaResponse {
         podeExcluir: podeExcluir,
         criadoEm: DateTime.parse(criadoEm),
         atualizadoEm: DateTime.parse(atualizadoEm),
+        link: LinkItemResponse.opcional(mapa['link']),
       ),
     _ => throw const FormatException('Categoria fora do formato esperado'),
   };
@@ -42,6 +46,9 @@ final class CategoriaResponse {
 
   final DateTime atualizadoEm;
 
+  /// `null` = sem link próprio (RN73), ou sem a liberação.
+  final LinkItemResponse? link;
+
   @override
   bool operator ==(Object other) =>
       other is CategoriaResponse &&
@@ -50,11 +57,19 @@ final class CategoriaResponse {
       other.produtos == produtos &&
       other.podeExcluir == podeExcluir &&
       other.criadoEm == criadoEm &&
-      other.atualizadoEm == atualizadoEm;
+      other.atualizadoEm == atualizadoEm &&
+      other.link == link;
 
   @override
-  int get hashCode =>
-      Object.hash(id, nome, produtos, podeExcluir, criadoEm, atualizadoEm);
+  int get hashCode => Object.hash(
+    id,
+    nome,
+    produtos,
+    podeExcluir,
+    criadoEm,
+    atualizadoEm,
+    link,
+  );
 
   @override
   String toString() => 'CategoriaResponse($id, $nome, $produtos)';

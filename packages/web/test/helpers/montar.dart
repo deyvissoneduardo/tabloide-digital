@@ -10,7 +10,23 @@ import 'package:tabloide_core/testing.dart';
 
 HomeController controllerDeTeste({
   HomeRepository repository = const HomeRepositoryFake(atraso: Duration.zero),
-}) => HomeController(HomeServiceWeb(repository));
+  FuncionalidadesRepository? funcionalidades,
+}) => HomeController(
+  HomeServiceWeb(
+    repository,
+    funcionalidades ?? FuncionalidadesRepositoryFake(),
+  ),
+);
+
+LinkItemServiceWeb linkItemServiceDeTeste({
+  LinkItemRepository? links,
+  FuncionalidadesRepository? funcionalidades,
+  LojistaRepository? lojista,
+}) => LinkItemServiceWeb(
+  links ?? LinkItemRepositoryFake(),
+  funcionalidades ?? FuncionalidadesRepositoryFake(),
+  lojista ?? LojistaRepositoryFake(),
+);
 
 AcessosController acessosControllerDeTeste({
   Analytics? analytics,
@@ -101,8 +117,10 @@ CategoriasController categoriasControllerDeTeste({
 CategoriaFormController categoriaFormControllerDeTeste({
   Analytics? analytics,
   CategoriaRepository? repository,
+  LinkItemServiceWeb? links,
 }) => CategoriaFormController(
   CategoriaServiceWeb(repository ?? CategoriaRepositoryFake()),
+  links ?? linkItemServiceDeTeste(),
   analytics ?? AnalyticsFake(),
 );
 
@@ -116,8 +134,10 @@ ProdutosController produtosControllerDeTeste({ProdutoRepository? repository}) =>
 ProdutoFormController produtoFormControllerDeTeste({
   Analytics? analytics,
   ProdutoRepository? repository,
+  LinkItemServiceWeb? links,
 }) => ProdutoFormController(
   ProdutoServiceWeb(repository ?? ProdutoRepositoryFake()),
+  links ?? linkItemServiceDeTeste(),
   analytics ?? AnalyticsFake(),
 );
 
@@ -226,7 +246,16 @@ Widget montarTela(
   PaginasPublicadasController? paginasPublicadas,
   AcessosController? acessos,
   LinkServiceWeb? linkService,
+  FuncionalidadesRepository? funcionalidades,
+  LinkItemRepository? links,
+  LojistaRepository? lojista,
+  ArquivoServiceWeb? arquivos,
 }) {
+  final linksDaTela = linkItemServiceDeTeste(
+    links: links,
+    funcionalidades: funcionalidades,
+    lojista: lojista,
+  );
   final sessaoDaTela = sessao ?? sessaoDeTeste();
   final repository =
       filialRepository ?? FilialRepositoryFake(filiais: [filialFake]);
@@ -242,7 +271,13 @@ Widget montarTela(
     providers: [
       Provider<Sessao>.value(value: sessaoDaTela),
       Provider<Analytics>.value(value: analytics ?? AnalyticsFake()),
-      _notificador(home, controllerDeTeste),
+      _notificador(
+        home,
+        () => controllerDeTeste(funcionalidades: funcionalidades),
+      ),
+      ChangeNotifierProvider(create: (_) => LinkItemController(linksDaTela)),
+      ChangeNotifierProvider(create: (_) => QrCodesController(linksDaTela)),
+      Provider<ArquivoServiceWeb>.value(value: arquivos ?? ArquivoServiceWeb()),
       _notificador(login, () => loginControllerDeTeste(sessao: sessaoDaTela)),
       _notificador(
         cadastro,
@@ -274,7 +309,10 @@ Widget montarTela(
       ),
       _notificador(
         categoriaForm,
-        () => categoriaFormControllerDeTeste(repository: categoriasDaTela),
+        () => categoriaFormControllerDeTeste(
+          repository: categoriasDaTela,
+          links: linksDaTela,
+        ),
       ),
       _notificador(
         produtos,
@@ -282,7 +320,10 @@ Widget montarTela(
       ),
       _notificador(
         produtoForm,
-        () => produtoFormControllerDeTeste(repository: produtosDaTela),
+        () => produtoFormControllerDeTeste(
+          repository: produtosDaTela,
+          links: linksDaTela,
+        ),
       ),
       Provider<ProdutoServiceWeb>.value(
         value: ProdutoServiceWeb(produtosDaTela),
@@ -347,3 +388,13 @@ Future<void> precarregarLogo(WidgetTester tester) => tester.runAsync(
       precacheImage(AppMarca.logo, elemento),
   ]),
 );
+
+/// Guarda o nome de cada arquivo entregue, sem abrir o navegador.
+ArquivoServiceWeb arquivosDeTeste(List<String> entregues) => ArquivoServiceWeb(
+  baixarNoNavegador: (arquivo) async => entregues.add(arquivo.nome),
+);
+
+/// Na web, o navegador baixa direto.
+Future<void> concluirDownload(WidgetTester tester) async {
+  expect(find.text('Arquivo baixado.'), findsOneWidget);
+}

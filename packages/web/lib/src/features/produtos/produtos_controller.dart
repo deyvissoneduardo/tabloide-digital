@@ -11,6 +11,13 @@ typedef GrupoProdutos = ({
 int _alfabetica(String a, String b) =>
     a.toLowerCase().compareTo(b.toLowerCase());
 
+int _vencidosNoFim(ProdutoResponse a, ProdutoResponse b) {
+  int peso(ProdutoResponse p) =>
+      p.vigencia.situacao == SituacaoVigencia.vencido ? 1 : 0;
+  final porSituacao = peso(a).compareTo(peso(b));
+  return porSituacao != 0 ? porSituacao : _alfabetica(a.nome, b.nome);
+}
+
 class ProdutosController extends ChangeNotifier {
   ProdutosController(this._service);
 
@@ -81,8 +88,7 @@ class ProdutosController extends ChangeNotifier {
   }
 
   void _atualizar(List<ProdutoResponse> produtos) {
-    final ordenados = [...produtos]
-      ..sort((a, b) => _alfabetica(a.nome, b.nome));
+    final ordenados = [...produtos]..sort(_vencidosNoFim);
     _estado = ProdutosCarregados(List.unmodifiable(ordenados));
   }
 }

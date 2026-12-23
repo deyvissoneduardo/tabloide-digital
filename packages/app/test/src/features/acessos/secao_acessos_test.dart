@@ -318,6 +318,62 @@ void main() {
         },
       );
     });
+
+    group('cliques nas lojas de aplicativos (RN71)', () {
+      ResumoAcessosResponse resumoCom(CliquesLojasAppResponse? cliques) =>
+          ResumoAcessosResponse(
+            inicio: resumoAcessosFake.inicio,
+            fim: resumoAcessosFake.fim,
+            total: resumoAcessosFake.total,
+            porFilial: resumoAcessosFake.porFilial,
+            porDia: resumoAcessosFake.porDia,
+            iniciosPanfleto: resumoAcessosFake.iniciosPanfleto,
+            pico: resumoAcessosFake.pico,
+            cliquesLojasApp: cliques,
+          );
+
+      for (final (nome, cliques, android, ios)
+          in <(String, CliquesLojasAppResponse?, int?, int?)>[
+            (
+              'das duas lojas',
+              const CliquesLojasAppResponse(android: 42, ios: 17),
+              42,
+              17,
+            ),
+            (
+              'zerados só do Android',
+              const CliquesLojasAppResponse(android: 0),
+              0,
+              null,
+            ),
+            ('de nenhuma loja', null, null, null),
+          ]) {
+        testWidgets(
+          'Cenário: Dado cliques $nome, quando abro, então só há indicador das lojas enviadas',
+          (tester) async {
+            await abrir(
+              tester,
+              repository: AcessosRepositoryFake(resumo: resumoCom(cliques)),
+            );
+
+            for (final (rotulo, valor) in [
+              ('Cliques no Google Play', android),
+              ('Cliques na App Store', ios),
+            ]) {
+              final indicador = find.widgetWithText(AppIndicadorNumero, rotulo);
+              if (valor == null) {
+                expect(indicador, findsNothing);
+              } else {
+                expect(
+                  tester.widget<AppIndicadorNumero>(indicador).valor,
+                  valor,
+                );
+              }
+            }
+          },
+        );
+      }
+    });
   });
 
   testWidgets(

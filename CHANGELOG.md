@@ -4,6 +4,19 @@ Todas as mudanças relevantes do painel do lojista do Tabloide Digital (app e we
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem as tags do repositório.
 
+## [Não lançado]
+
+### Adicionado
+- **Link e QR Code por produto e por categoria (RN72–RN78):** com a função liberada, o cadastro ganha a chave "Link e QR Code". A tela do link mostra o QR Code e os acessos, com abrir, copiar, compartilhar, baixar em PNG ou SVG e etiqueta A6 em PDF, com preço opcional no produto.
+- **Página "QR Codes" (RN79–RN82):** item novo do menu, visível só com a função liberada, para ligar e desligar o QR Code da filial, das categorias e dos produtos, um a um ou todos de uma vez, com busca por nome.
+- **Alerta de filial fora do ar (RN80):** aparece no Início, na página "QR Codes" e na tela do link quando o QR Code da filial está desligado.
+
+### Alterado
+- A lista de produtos mostra também os vencidos, no fim de cada categoria, e cada produto ganha um selo: "Em vigência", "Agendado" ou "Vencido".
+- Produtos vencidos podem ser editados: com novas datas, voltam a vigentes ou agendados, com o mesmo link e QR Code (RN26). Depende da API com a mesma mudança.
+- Com o link de categoria liberado, "Renomear categoria" passa a "Editar categoria".
+- O menu de baixo mostra só os ícones quando algum rótulo não cabe numa linha (tela estreita ou fonte ampliada).
+
 ## [0.0.3] - 2026-12-09
 
 ### Adicionado

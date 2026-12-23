@@ -26,6 +26,16 @@ class PreviaPagina extends StatelessWidget {
     );
   }
 
+  Future<void> _abrirLojaApp(BuildContext context, String url) async {
+    final abriu = await context.read<LinkServiceApp>().abrir(url);
+    if (abriu || !context.mounted) return;
+    mostrarAviso(
+      context,
+      'Não conseguimos abrir a loja de aplicativos.',
+      tipo: TipoAviso.erro,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<PaginaController>();
@@ -52,6 +62,7 @@ class PreviaPagina extends StatelessWidget {
         aoAbrirPdf: panfleto == null
             ? null
             : () => _abrirPdf(context, panfleto.urlArquivo),
+        aoAbrirLojaApp: (url) => _abrirLojaApp(context, url),
         comBotaoWhatsapp: link != null,
       ),
     );

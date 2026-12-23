@@ -37,7 +37,7 @@ final class Vigencia {
   final bool editavel;
 
   bool get podeAlterarInicio =>
-      editavel && situacao == SituacaoVigencia.agendado;
+      editavel && situacao != SituacaoVigencia.vigente;
 
   @override
   bool operator ==(Object other) =>

@@ -24,6 +24,10 @@ import 'package:tabloide_core/src/features/home/repositories/home_repository_api
 import 'package:tabloide_core/src/features/home/services/home_service.dart';
 import 'package:tabloide_core/src/features/identidade/repositories/identidade_repository.dart';
 import 'package:tabloide_core/src/features/identidade/repositories/identidade_repository_api.dart';
+import 'package:tabloide_core/src/features/links/repositories/funcionalidades_repository.dart';
+import 'package:tabloide_core/src/features/links/repositories/funcionalidades_repository_api.dart';
+import 'package:tabloide_core/src/features/links/repositories/link_item_repository.dart';
+import 'package:tabloide_core/src/features/links/repositories/link_item_repository_api.dart';
 import 'package:tabloide_core/src/features/lojista/repositories/lojista_repository.dart';
 import 'package:tabloide_core/src/features/lojista/repositories/lojista_repository_api.dart';
 import 'package:tabloide_core/src/features/pagina/repositories/configuracao_pagina_repository.dart';
@@ -56,6 +60,8 @@ List<SingleChildWidget> providersCore({
   EstruturaRepository? estruturaRepository,
   ConfiguracaoPaginaRepository? configuracaoPaginaRepository,
   AcessosRepository? acessosRepository,
+  FuncionalidadesRepository? funcionalidadesRepository,
+  LinkItemRepository? linkItemRepository,
   Analytics? analytics,
   RegistroErros? registroErros,
 }) => [
@@ -137,6 +143,15 @@ List<SingleChildWidget> providersCore({
   Provider<AcessosRepository>(
     create: (context) =>
         acessosRepository ?? AcessosRepositoryApi(context.read<RestClient>()),
+  ),
+  Provider<FuncionalidadesRepository>(
+    create: (context) =>
+        funcionalidadesRepository ??
+        FuncionalidadesRepositoryApi(context.read<RestClient>()),
+  ),
+  Provider<LinkItemRepository>(
+    create: (context) =>
+        linkItemRepository ?? LinkItemRepositoryApi(context.read<RestClient>()),
   ),
   ...servicos,
   ChangeNotifierProvider<HomeController>(

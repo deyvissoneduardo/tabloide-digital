@@ -39,6 +39,7 @@ Future<void> _desenhar(
   ConfiguracaoPaginaResponse? configuracao,
   Uint8List? bytesFoto,
   VoidCallback? aoAbrirPdf,
+  ValueChanged<String>? aoAbrirLojaApp,
 }) async {
   await tester.binding.setSurfaceSize(const Size(420, 2000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -51,6 +52,7 @@ Future<void> _desenhar(
           configuracao: configuracao,
           bytesFotoBanner: bytesFoto,
           aoAbrirPdf: aoAbrirPdf,
+          aoAbrirLojaApp: aoAbrirLojaApp,
         ),
       ),
     ),
@@ -608,6 +610,104 @@ void main() {
         await desenharRolavel(tester, _dados());
 
         expect(botao, findsNothing);
+      },
+    );
+  });
+
+  group('Funcionalidade: botões das lojas de aplicativos na prévia (RN69)', () {
+    testWidgets(
+      'Cenário: Dado as duas lojas com link, quando toco em cada botão, então recebo o link da loja tocada',
+      (tester) async {
+        final abertos = <String>[];
+        await _desenhar(
+          tester,
+          _dados(
+            configuracao: const ConfiguracaoPaginaResponse(
+              lojasApp: lojasAppFake,
+            ),
+          ),
+          aoAbrirLojaApp: abertos.add,
+        );
+
+        await tester.tap(find.text('Google Play'));
+        await tester.tap(find.text('App Store'));
+
+        expect(abertos, [lojasAppFake.android.url, lojasAppFake.ios.url]);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado só uma loja com link, então só o botão dela aparece, centralizado e com largura limitada',
+      (tester) async {
+        await _desenhar(
+          tester,
+          _dados(
+            configuracao: ConfiguracaoPaginaResponse(
+              lojasApp: LojasAppResponse(
+                android: const LojaAppResponse(liberado: true),
+                ios: lojasAppFake.ios,
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text('Google Play'), findsNothing);
+        final botao = find.ancestor(
+          of: find.text('App Store'),
+          matching: find.byType(InkWell),
+        );
+        expect(
+          tester.getSize(botao).width,
+          lessThanOrEqualTo(AppLayout.larguraBotaoLojaAppPrevia),
+        );
+        expect(
+          tester.getCenter(botao).dx,
+          moreOrLessEquals(tester.getCenter(find.byType(AppPreviaPagina)).dx),
+        );
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado lojas não liberadas ou sem link, então não há botão nem espaço reservado',
+      (tester) async {
+        for (final lojas in [
+          lojasAppSemLinkFake,
+          LojasAppResponse(
+            android: LojaAppResponse(url: lojasAppFake.android.url),
+          ),
+        ]) {
+          await _desenhar(
+            tester,
+            _dados(configuracao: ConfiguracaoPaginaResponse(lojasApp: lojas)),
+          );
+
+          expect(find.text('Google Play'), findsNothing);
+          expect(find.text('App Store'), findsNothing);
+          expect(tester.getSize(find.byType(AppPreviaLojasApp)).height, 0);
+        }
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado o panfleto em exibição, então os botões ficam acima dele',
+      (tester) async {
+        await _desenhar(
+          tester,
+          _dados(
+            sePanfleto: true,
+            panfleto: panfletoFakePdf,
+            configuracao: const ConfiguracaoPaginaResponse(
+              lojasApp: lojasAppFake,
+            ),
+          ),
+        );
+
+        expect(
+          tester.getBottomLeft(find.byType(AppPreviaLojasApp)).dy,
+          lessThanOrEqualTo(
+            tester.getTopLeft(find.byType(AppPreviaPanfleto)).dy,
+          ),
+        );
       },
     );
   });

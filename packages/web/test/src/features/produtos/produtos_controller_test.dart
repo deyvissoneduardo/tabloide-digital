@@ -47,6 +47,21 @@ void main() {
       );
     });
 
+    test('Cenário: Dado um vencido que viria primeiro na ordem alfabética, quando carrego, então ele fica no fim da categoria', () async {
+      final controller = produtosControllerDeTeste(
+        repository: ProdutoRepositoryFake(
+          produtos: [produtoFakeVencido, produtoFake],
+        ),
+      );
+
+      await controller.carregar(produtoFake.filialId);
+
+      expect(controller.grupos.single.produtos, [
+        produtoFake,
+        produtoFakeVencido,
+      ]);
+    });
+
     test('Cenário: Dado falha na API, quando carrego, então o estado guarda a falha', () async {
       final controller = produtosControllerDeTeste(
         repository: ProdutoRepositoryFake(

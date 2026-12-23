@@ -78,9 +78,9 @@ void main() {
       );
     });
 
-    test('Cenário: Dado uma situação fora de vigente e agendado, quando leio, então lança FormatException', () {
+    test('Cenário: Dado uma situação fora de vigente, agendado e vencido, quando leio, então lança FormatException', () {
       expect(
-        () => ProdutoResponse.fromJson(corpoProduto(situacao: 'VENCIDO')),
+        () => ProdutoResponse.fromJson(corpoProduto(situacao: 'EXCLUIDO')),
         throwsFormatException,
       );
     });
@@ -174,6 +174,32 @@ void main() {
       );
 
       expect(pedido.toJson(), {'dataInicio': '2026-11-05'});
+    });
+
+    test('Cenário: Dado um produto vencido, quando só a data limite muda, então o início antigo não é enviado (RN26)', () {
+      ProdutoRequest pedido(DateTime limite) => ProdutoRequest(
+        nome: produtoFakeVencido.nome,
+        categoriaId: produtoFakeVencido.categoria.id,
+        precoPromocionalCentavos: produtoFakeVencido.precoPromocionalCentavos,
+        quantidade: produtoFakeVencido.quantidade,
+        dataInicio: produtoFakeVencido.vigencia.dataInicio,
+        dataLimite: limite,
+      );
+
+      expect(
+        EditarProdutoRequest.entre(
+          produtoFakeVencido,
+          pedido(DateTime(2026, 11, 5)),
+        ).toJson(),
+        {'dataLimite': '2026-11-05'},
+      );
+      expect(
+        EditarProdutoRequest.entre(
+          produtoFakeVencido,
+          pedido(produtoFakeVencido.vigencia.dataLimite!),
+        ).vazio,
+        isTrue,
+      );
     });
 
     test('Cenário: Dado a data limite e o preço original removidos, quando comparo, então envio os dois como nulos', () {

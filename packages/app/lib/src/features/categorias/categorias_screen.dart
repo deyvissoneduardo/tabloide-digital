@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:tabloide_app/src/features/categorias/categoria_form_screen.dart';
 import 'package:tabloide_app/src/features/categorias/categorias_controller.dart';
 import 'package:tabloide_app/src/features/categorias/categorias_estado.dart';
+import 'package:tabloide_app/src/features/links/link_item_screen.dart';
 import 'package:tabloide_core/tabloide_core.dart';
 
 class CategoriasScreen extends StatefulWidget {
@@ -40,6 +41,18 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
     switch (acao) {
       case AcaoCategoria.renomear:
         await _abrirFormulario(categoria: categoria);
+      case AcaoCategoria.link:
+        final link = categoria.link;
+        if (link == null) return;
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: 'link_item'),
+            builder: (_) => LinkItemScreen(
+              filialId: widget.filialId,
+              item: ItemDoLink.categoria(categoria, link),
+            ),
+          ),
+        );
       case AcaoCategoria.excluir:
         await _excluir(categoria);
     }
@@ -69,6 +82,10 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<CategoriasController>();
+    final linkLiberado = context
+        .watch<HomeController>()
+        .funcionalidades
+        .linkCategoria;
     return Scaffold(
       appBar: AppBar(title: const Text('Categorias')),
       body: switch (controller.estado) {
@@ -97,6 +114,7 @@ class _CategoriasScreenState extends State<CategoriasScreen> {
             for (final categoria in categorias)
               AppCartaoCategoria(
                 categoria: categoria,
+                linkLiberado: linkLiberado,
                 aoTocar: () => _abrirFormulario(categoria: categoria),
                 aoEscolherAcao: (acao) => _agir(categoria, acao),
               ),

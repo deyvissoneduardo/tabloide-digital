@@ -58,6 +58,8 @@ class _AparenciaPaginaState extends State<AparenciaPagina> {
   late final PaginaController _controller;
   late final TextEditingController _nome;
   late final TextEditingController _descricao;
+  late final TextEditingController _linkAndroid;
+  late final TextEditingController _linkIos;
   late final Map<CorPagina, TextEditingController> _cores;
 
   @override
@@ -67,6 +69,8 @@ class _AparenciaPaginaState extends State<AparenciaPagina> {
     final edicao = _controller.aparenciaEmEdicao;
     _nome = TextEditingController(text: edicao.nomeBanner);
     _descricao = TextEditingController(text: edicao.descricao);
+    _linkAndroid = TextEditingController(text: edicao.linkAndroid);
+    _linkIos = TextEditingController(text: edicao.linkIos);
     _cores = {
       for (final cor in CorPagina.values)
         cor: TextEditingController(text: edicao.cores[cor]),
@@ -77,6 +81,8 @@ class _AparenciaPaginaState extends State<AparenciaPagina> {
   void dispose() {
     _nome.dispose();
     _descricao.dispose();
+    _linkAndroid.dispose();
+    _linkIos.dispose();
     for (final campo in _cores.values) {
       campo.dispose();
     }
@@ -242,6 +248,47 @@ class _AparenciaPaginaState extends State<AparenciaPagina> {
               validador: _validarCor,
               aoMudar: (v) => _mudarCor(CorPagina.categoria, v),
             ),
+          ],
+          if (edicao.androidLiberado || edicao.iosLiberado) ...[
+            const SizedBox(height: AppEspacamentos.lg),
+            const Divider(),
+            const SizedBox(height: AppEspacamentos.md),
+            Text('Aplicativo da loja', style: texto.titleMedium),
+            const SizedBox(height: AppEspacamentos.xs),
+            Text(
+              'Mostra botões para baixar o seu aplicativo no topo da página de todas as filiais.',
+              style: texto.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (edicao.androidLiberado) ...[
+              const SizedBox(height: AppEspacamentos.md),
+              AppCampoTexto(
+                controller: _linkAndroid,
+                rotulo: 'Link na Google Play',
+                icone: Icons.shop,
+                ajuda: 'Ex.: https://play.google.com/store/apps/details?id=…',
+                habilitado: habilitado,
+                teclado: TextInputType.url,
+                autocorrecao: false,
+                erro: edicao.erroAndroid,
+                aoMudar: (v) => _editar((e) => e.comLinkAndroid(v)),
+              ),
+            ],
+            if (edicao.iosLiberado) ...[
+              const SizedBox(height: AppEspacamentos.md),
+              AppCampoTexto(
+                controller: _linkIos,
+                rotulo: 'Link na App Store',
+                icone: Icons.apple,
+                ajuda: 'Ex.: https://apps.apple.com/br/app/…',
+                habilitado: habilitado,
+                teclado: TextInputType.url,
+                autocorrecao: false,
+                erro: edicao.erroIos,
+                aoMudar: (v) => _editar((e) => e.comLinkIos(v)),
+              ),
+            ],
           ],
           const SizedBox(height: AppEspacamentos.lg),
           const Divider(),

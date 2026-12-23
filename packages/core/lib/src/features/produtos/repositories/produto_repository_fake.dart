@@ -9,6 +9,13 @@ import 'package:tabloide_core/src/features/vigencia/models/vigencia.dart';
 import 'package:tabloide_core/src/requests/editar_produto_request.dart';
 import 'package:tabloide_core/src/requests/produto_request.dart';
 import 'package:tabloide_core/src/responses/produto_response.dart';
+import 'package:tabloide_core/src/responses/link_item_response.dart';
+
+const linkProdutoFake = LinkItemResponse(
+  codigo: 'p8Rk3mXa',
+  url: 'https://tabloide.app/f/k7Qm2xPa/p8Rk3mXa',
+  acessos: 37,
+);
 
 final produtoFake = ProdutoResponse(
   id: '0192f0d0-a062-7f54-9b7e-5a6b7c8d9e05',
@@ -53,6 +60,28 @@ final produtoFakeAgendado = ProdutoResponse(
   criadoEm: DateTime.utc(2026, 10, 19, 9),
   atualizadoEm: DateTime.utc(2026, 10, 19, 9),
 );
+
+final produtoFakeVencido = ProdutoResponse(
+  id: '0192f0d0-a062-7f54-9b7e-5a6b7c8d9e07',
+  filialId: '0192f0b4-7d3f-7c21-8e4b-2d3e4f5a6b02',
+  categoria: const CategoriaDoProduto(
+    id: '0192f0c1-9f51-7e43-8a6d-4f5a6b7c8d04',
+    nome: 'Mercearia',
+  ),
+  nome: 'Açúcar cristal',
+  quantidade: '1kg',
+  precoPromocionalCentavos: 399,
+  vigencia: Vigencia(
+    dataInicio: DateTime(2026, 10, 1),
+    dataLimite: DateTime(2026, 10, 15),
+    situacao: SituacaoVigencia.vencido,
+    editavel: true,
+  ),
+  criadoEm: DateTime.utc(2026, 10, 1, 9),
+  atualizadoEm: DateTime.utc(2026, 10, 1, 9),
+);
+
+final produtoFakeComLink = _comLink(produtoFake, linkProdutoFake);
 
 final class ProdutoRepositoryFake implements ProdutoRepository {
   ProdutoRepositoryFake({
@@ -133,6 +162,7 @@ final class ProdutoRepositoryFake implements ProdutoRepository {
         ),
         criadoEm: agora,
         atualizadoEm: agora,
+        link: request.linkAtivo ?? false ? linkProdutoFake : null,
       );
       produtos.add(produto);
       return produto;
@@ -192,6 +222,11 @@ final class ProdutoRepositoryFake implements ProdutoRepository {
           criadoEm: atual.criadoEm,
           atualizadoEm: DateTime.now().toUtc(),
           excluidoEm: atual.excluidoEm,
+          link: switch (json['linkAtivo']) {
+            true => linkProdutoFake,
+            false => null,
+            _ => atual.link,
+          },
         );
       }),
     );
@@ -262,6 +297,7 @@ final class ProdutoRepositoryFake implements ProdutoRepository {
         criadoEm: atual.criadoEm,
         atualizadoEm: DateTime.now().toUtc(),
         excluidoEm: atual.excluidoEm,
+        link: atual.link,
       );
 
   Future<Either<Falha, T>> _responder<T>(T Function() acao) async {
@@ -272,6 +308,25 @@ final class ProdutoRepositoryFake implements ProdutoRepository {
     };
   }
 }
+
+ProdutoResponse _comLink(ProdutoResponse produto, LinkItemResponse link) =>
+    ProdutoResponse(
+      id: produto.id,
+      filialId: produto.filialId,
+      categoria: produto.categoria,
+      nome: produto.nome,
+      quantidade: produto.quantidade,
+      precoPromocionalCentavos: produto.precoPromocionalCentavos,
+      precoOriginalCentavos: produto.precoOriginalCentavos,
+      descricao: produto.descricao,
+      observacao: produto.observacao,
+      urlFoto: produto.urlFoto,
+      vigencia: produto.vigencia,
+      criadoEm: produto.criadoEm,
+      atualizadoEm: produto.atualizadoEm,
+      excluidoEm: produto.excluidoEm,
+      link: link,
+    );
 
 const _naoEncontrado = FalhaApi(
   codigo: 'RECURSO_NAO_ENCONTRADO',

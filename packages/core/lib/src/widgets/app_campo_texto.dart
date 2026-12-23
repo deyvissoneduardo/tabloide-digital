@@ -23,6 +23,7 @@ class AppCampoTexto extends StatelessWidget {
     this.minimoLinhas,
     this.maximoLinhas = 1,
     this.maximoCaracteres,
+    this.ajuda,
   });
 
   final TextEditingController controller;
@@ -49,6 +50,8 @@ class AppCampoTexto extends StatelessWidget {
   /// Limita o texto e mostra o contador "x/max" abaixo do campo.
   final int? maximoCaracteres;
 
+  final String? ajuda;
+
   @override
   Widget build(BuildContext context) {
     return TextFormField(
@@ -56,6 +59,7 @@ class AppCampoTexto extends StatelessWidget {
       enabled: habilitado,
       decoration: InputDecoration(
         labelText: rotulo,
+        helperText: ajuda,
         prefixIcon: Icon(icone),
         suffixIcon: sufixo,
       ),

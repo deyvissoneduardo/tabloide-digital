@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:tabloide_core/tabloide_core.dart';
+import 'package:tabloide_web/src/features/pagina/links_lojas_app.dart';
 
 final _espacos = RegExp(r'\s+');
 
@@ -29,6 +30,10 @@ final class EdicaoAparencia {
     this.urlFoto,
     this.foto,
     this.descricao,
+    this.androidLiberado = false,
+    this.linkAndroid,
+    this.iosLiberado = false,
+    this.linkIos,
   });
 
   factory EdicaoAparencia.de(ConfiguracaoPaginaResponse salva) {
@@ -52,6 +57,10 @@ final class EdicaoAparencia {
       },
       exibirNomeCategoria: salva.exibirNomeCategoria,
       cores: salva.cores,
+      androidLiberado: salva.lojasApp.android.liberado,
+      linkAndroid: salva.lojasApp.android.url,
+      iosLiberado: salva.lojasApp.ios.liberado,
+      linkIos: salva.lojasApp.ios.url,
     );
   }
 
@@ -75,7 +84,32 @@ final class EdicaoAparencia {
 
   final CoresPaginaResponse cores;
 
-  ConfiguracaoPaginaResponse get configuracao => ConfiguracaoPaginaResponse(
+  final bool androidLiberado;
+
+  final String? linkAndroid;
+
+  final bool iosLiberado;
+
+  final String? linkIos;
+
+  String? get erroAndroid =>
+      androidLiberado ? erroLinkAndroid(linkAndroid) : null;
+
+  String? get erroIos => iosLiberado ? erroLinkIos(linkIos) : null;
+
+  bool get linksValidos => erroAndroid == null && erroIos == null;
+
+  /// Aparência para a prévia: link inválido fica de fora, como se não
+  /// existisse. O [pedido] usa o valor digitado.
+  ConfiguracaoPaginaResponse get configuracao => _configuracaoCom(
+    linkAndroid: erroAndroid == null ? linkAndroid : null,
+    linkIos: erroIos == null ? linkIos : null,
+  );
+
+  ConfiguracaoPaginaResponse _configuracaoCom({
+    required String? linkAndroid,
+    required String? linkIos,
+  }) => ConfiguracaoPaginaResponse(
     banner: BannerResponse(
       exibir: exibirBanner,
       nome: nomeBanner,
@@ -88,6 +122,10 @@ final class EdicaoAparencia {
     ),
     exibirNomeCategoria: exibirNomeCategoria,
     cores: cores,
+    lojasApp: LojasAppResponse(
+      android: LojaAppResponse(liberado: androidLiberado, url: linkAndroid),
+      ios: LojaAppResponse(liberado: iosLiberado, url: linkIos),
+    ),
   );
 
   Uint8List? get bytesFoto =>
@@ -108,7 +146,10 @@ final class EdicaoAparencia {
       configuracao.banner.campanha == null;
 
   ConfiguracaoPaginaRequest pedido(ConfiguracaoPaginaResponse salva) =>
-      ConfiguracaoPaginaRequest.entre(salva, configuracao);
+      ConfiguracaoPaginaRequest.entre(
+        salva,
+        _configuracaoCom(linkAndroid: linkAndroid, linkIos: linkIos),
+      );
 
   bool mudouDesde(ConfiguracaoPaginaResponse salva) =>
       enviaLogo ||
@@ -128,6 +169,8 @@ final class EdicaoAparencia {
     String? Function()? descricao,
     bool? exibirNomeCategoria,
     CoresPaginaResponse? cores,
+    String? Function()? linkAndroid,
+    String? Function()? linkIos,
   }) => EdicaoAparencia(
     exibirBanner: exibirBanner ?? this.exibirBanner,
     nomeBanner: nomeBanner == null ? this.nomeBanner : nomeBanner(),
@@ -139,6 +182,10 @@ final class EdicaoAparencia {
     descricao: descricao == null ? this.descricao : descricao(),
     exibirNomeCategoria: exibirNomeCategoria ?? this.exibirNomeCategoria,
     cores: cores ?? this.cores,
+    androidLiberado: androidLiberado,
+    linkAndroid: linkAndroid == null ? this.linkAndroid : linkAndroid(),
+    iosLiberado: iosLiberado,
+    linkIos: linkIos == null ? this.linkIos : linkIos(),
   );
 
   EdicaoAparencia comExibirBanner(bool exibir) => _copiar(exibirBanner: exibir);
@@ -168,6 +215,12 @@ final class EdicaoAparencia {
 
   EdicaoAparencia comCor(CorPagina cor, String? hex) =>
       _copiar(cores: cores.com(cor, hex?.toUpperCase()));
+
+  EdicaoAparencia comLinkAndroid(String link) =>
+      _copiar(linkAndroid: () => _textoOuNulo(link));
+
+  EdicaoAparencia comLinkIos(String link) =>
+      _copiar(linkIos: () => _textoOuNulo(link));
 
   EdicaoAparencia comLogoEnviado(String? url) =>
       _copiar(logo: () => null, urlLogo: () => url);

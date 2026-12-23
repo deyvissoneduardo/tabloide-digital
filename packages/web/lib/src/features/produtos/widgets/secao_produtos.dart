@@ -5,6 +5,7 @@ import 'package:tabloide_web/src/features/categorias/categorias_controller.dart'
 import 'package:tabloide_web/src/features/categorias/categorias_estado.dart';
 import 'package:tabloide_web/src/features/categorias/categorias_screen.dart';
 import 'package:tabloide_web/src/features/filiais/filiais_controller.dart';
+import 'package:tabloide_web/src/features/links/link_item_screen.dart';
 import 'package:tabloide_web/src/features/produtos/produto_form_screen.dart';
 import 'package:tabloide_web/src/features/produtos/produtos_controller.dart';
 import 'package:tabloide_web/src/features/produtos/produtos_estado.dart';
@@ -61,6 +62,16 @@ class _SecaoProdutosState extends State<SecaoProdutos> {
           'produto_form',
           ProdutoFormScreen(filialId: filial.id, produto: produto),
         );
+      case AcaoProduto.link:
+        final link = produto.link;
+        if (link == null) return;
+        await _abrir(
+          'link_item',
+          LinkItemScreen(
+            filialId: filial.id,
+            item: ItemDoLink.produto(produto, link),
+          ),
+        );
       case AcaoProduto.excluir:
         await _excluir(produto);
     }
@@ -71,7 +82,9 @@ class _SecaoProdutosState extends State<SecaoProdutos> {
     final confirmou = await confirmarExclusao(
       context,
       titulo: 'Excluir ${produto.nome}?',
-      mensagem: 'Ele sai da página da filial na hora. Para publicar de novo, cadastre um novo produto.',
+      mensagem: produto.vigencia.situacao == SituacaoVigencia.vencido
+          ? 'Ele já saiu da página da filial e agora sai também desta lista.'
+          : 'Ele sai da página da filial na hora. Para publicar de novo, cadastre um novo produto.',
       rotuloConfirmar: 'Excluir produto',
     );
     if (!confirmou || !mounted) return;

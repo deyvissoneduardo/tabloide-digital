@@ -83,6 +83,7 @@ final resumoAcessosFake = ResumoAcessosResponse(
   total: 1925,
   cliquesWhatsapp: 115,
   taxaCliqueWhatsapp: 6,
+  cliquesLojasApp: const CliquesLojasAppResponse(android: 42, ios: 17),
   porFilial: [
     AcessosFilialResponse(
       filialId: filialFake.id,

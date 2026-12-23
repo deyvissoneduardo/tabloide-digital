@@ -13,7 +13,7 @@ void main() {
     late HomeService service;
     setUp(() {
       repository = _HomeRepositoryMock();
-      service = HomeServiceWeb(repository);
+      service = HomeServiceWeb(repository, FuncionalidadesRepositoryFake());
     });
 
     test('Cenário: Dado que o repository responde Success, quando busco o resumo, então devolvo o mesmo Success', () async {
@@ -38,8 +38,9 @@ void main() {
     });
 
     test('Cenário: Dado o repository fake (sem mock), quando busco, então o service funciona com qualquer implementação do contrato', () async {
-      final resultado = await const HomeServiceWeb(
-        HomeRepositoryFake(atraso: Duration.zero),
+      final resultado = await HomeServiceWeb(
+        const HomeRepositoryFake(atraso: Duration.zero),
+        FuncionalidadesRepositoryFake(),
       ).buscarResumo(const ['f1']);
 
       expect(resultado.isSuccess, isTrue);

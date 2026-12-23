@@ -5,18 +5,21 @@ final class ConfiguracaoPaginaResponse {
     this.banner = const BannerResponse(),
     this.exibirNomeCategoria = true,
     this.cores = const CoresPaginaResponse(),
+    this.lojasApp = const LojasAppResponse(),
   });
 
   factory ConfiguracaoPaginaResponse.fromJson(Object? json) => switch (json) {
     {
-      'banner': final Object banner,
-      'exibirNomeCategoria': final bool exibirNomeCategoria,
-      'cores': final Object cores,
-    } =>
+          'banner': final Object banner,
+          'exibirNomeCategoria': final bool exibirNomeCategoria,
+          'cores': final Object cores,
+        } &&
+        final Map<dynamic, dynamic> mapa =>
       ConfiguracaoPaginaResponse(
         banner: BannerResponse.fromJson(banner),
         exibirNomeCategoria: exibirNomeCategoria,
         cores: CoresPaginaResponse.fromJson(cores),
+        lojasApp: LojasAppResponse.fromJson(mapa['lojasApp']),
       ),
     _ => throw const FormatException(
       'Configuração da página fora do formato esperado',
@@ -31,14 +34,18 @@ final class ConfiguracaoPaginaResponse {
 
   final CoresPaginaResponse cores;
 
+  final LojasAppResponse lojasApp;
+
   ConfiguracaoPaginaResponse copiar({
     BannerResponse? banner,
     bool? exibirNomeCategoria,
     CoresPaginaResponse? cores,
+    LojasAppResponse? lojasApp,
   }) => ConfiguracaoPaginaResponse(
     banner: banner ?? this.banner,
     exibirNomeCategoria: exibirNomeCategoria ?? this.exibirNomeCategoria,
     cores: cores ?? this.cores,
+    lojasApp: lojasApp ?? this.lojasApp,
   );
 
   @override
@@ -46,15 +53,82 @@ final class ConfiguracaoPaginaResponse {
       other is ConfiguracaoPaginaResponse &&
       other.banner == banner &&
       other.exibirNomeCategoria == exibirNomeCategoria &&
-      other.cores == cores;
+      other.cores == cores &&
+      other.lojasApp == lojasApp;
 
   @override
-  int get hashCode => Object.hash(banner, exibirNomeCategoria, cores);
+  int get hashCode => Object.hash(banner, exibirNomeCategoria, cores, lojasApp);
 
   @override
   String toString() =>
       'ConfiguracaoPaginaResponse(banner: $banner, '
-      'exibirNomeCategoria: $exibirNomeCategoria, cores: $cores)';
+      'exibirNomeCategoria: $exibirNomeCategoria, cores: $cores, '
+      'lojasApp: $lojasApp)';
+}
+
+/// Links do aplicativo do lojista nas lojas oficiais (RN67, RN68).
+final class LojasAppResponse {
+  const LojasAppResponse({
+    this.android = const LojaAppResponse(),
+    this.ios = const LojaAppResponse(),
+  });
+
+  /// Nunca lança: a API antiga não manda a chave, e sem ela nada é liberado.
+  factory LojasAppResponse.fromJson(Object? json) => switch (json) {
+    final Map<dynamic, dynamic> mapa => LojasAppResponse(
+      android: LojaAppResponse.fromJson(mapa['android']),
+      ios: LojaAppResponse.fromJson(mapa['ios']),
+    ),
+    _ => const LojasAppResponse(),
+  };
+
+  final LojaAppResponse android;
+
+  final LojaAppResponse ios;
+
+  bool get algumaLiberada => android.liberado || ios.liberado;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LojasAppResponse && other.android == android && other.ios == ios;
+
+  @override
+  int get hashCode => Object.hash(android, ios);
+
+  @override
+  String toString() => 'LojasAppResponse(android: $android, ios: $ios)';
+}
+
+final class LojaAppResponse {
+  const LojaAppResponse({this.liberado = false, this.url});
+
+  factory LojaAppResponse.fromJson(Object? json) => switch (json) {
+    {'liberado': true, 'url': final String url} => LojaAppResponse(
+      liberado: true,
+      url: url,
+    ),
+    {'liberado': true} => const LojaAppResponse(liberado: true),
+    _ => const LojaAppResponse(),
+  };
+
+  final bool liberado;
+
+  final String? url;
+
+  /// Link que vira botão na página: só com a loja liberada (RN69).
+  String? get urlVisivel => liberado ? url : null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LojaAppResponse &&
+      other.liberado == liberado &&
+      other.url == url;
+
+  @override
+  int get hashCode => Object.hash(liberado, url);
+
+  @override
+  String toString() => 'LojaAppResponse(liberado: $liberado, url: $url)';
 }
 
 final class BannerResponse {

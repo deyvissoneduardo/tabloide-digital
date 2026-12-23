@@ -1,5 +1,6 @@
 import 'package:tabloide_core/src/features/produtos/models/categoria_do_produto.dart';
 import 'package:tabloide_core/src/features/vigencia/models/vigencia.dart';
+import 'package:tabloide_core/src/responses/link_item_response.dart';
 
 final class ProdutoResponse {
   const ProdutoResponse({
@@ -17,24 +18,26 @@ final class ProdutoResponse {
     this.observacao,
     this.urlFoto,
     this.excluidoEm,
+    this.link,
   });
 
   factory ProdutoResponse.fromJson(Object? json) => switch (json) {
     {
-      'id': final String id,
-      'filialId': final String filialId,
-      'categoria': final Object categoria,
-      'nome': final String nome,
-      'quantidade': final String? quantidade,
-      'precoPromocionalCentavos': final int precoPromocionalCentavos,
-      'precoOriginalCentavos': final int? precoOriginalCentavos,
-      'descricao': final String? descricao,
-      'observacao': final String? observacao,
-      'urlFoto': final String? urlFoto,
-      'criadoEm': final String criadoEm,
-      'atualizadoEm': final String atualizadoEm,
-      'excluidoEm': final String? excluidoEm,
-    } =>
+          'id': final String id,
+          'filialId': final String filialId,
+          'categoria': final Object categoria,
+          'nome': final String nome,
+          'quantidade': final String? quantidade,
+          'precoPromocionalCentavos': final int precoPromocionalCentavos,
+          'precoOriginalCentavos': final int? precoOriginalCentavos,
+          'descricao': final String? descricao,
+          'observacao': final String? observacao,
+          'urlFoto': final String? urlFoto,
+          'criadoEm': final String criadoEm,
+          'atualizadoEm': final String atualizadoEm,
+          'excluidoEm': final String? excluidoEm,
+        } &&
+        final Map<dynamic, dynamic> mapa =>
       ProdutoResponse(
         id: id,
         filialId: filialId,
@@ -50,6 +53,7 @@ final class ProdutoResponse {
         criadoEm: DateTime.parse(criadoEm),
         atualizadoEm: DateTime.parse(atualizadoEm),
         excluidoEm: excluidoEm == null ? null : DateTime.parse(excluidoEm),
+        link: LinkItemResponse.opcional(mapa['link']),
       ),
     _ => throw const FormatException('Produto fora do formato esperado'),
   };
@@ -82,6 +86,9 @@ final class ProdutoResponse {
 
   final DateTime? excluidoEm;
 
+  /// `null` = sem link próprio (RN73), ou sem a liberação.
+  final LinkItemResponse? link;
+
   @override
   bool operator ==(Object other) =>
       other is ProdutoResponse &&
@@ -98,7 +105,8 @@ final class ProdutoResponse {
       other.vigencia == vigencia &&
       other.criadoEm == criadoEm &&
       other.atualizadoEm == atualizadoEm &&
-      other.excluidoEm == excluidoEm;
+      other.excluidoEm == excluidoEm &&
+      other.link == link;
 
   @override
   int get hashCode => Object.hash(
@@ -116,6 +124,7 @@ final class ProdutoResponse {
     criadoEm,
     atualizadoEm,
     excluidoEm,
+    link,
   );
 
   @override

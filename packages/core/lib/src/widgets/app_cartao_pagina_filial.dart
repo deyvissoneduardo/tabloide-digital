@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:tabloide_core/src/theme/app_cores.dart';
 import 'package:tabloide_core/src/theme/app_espacamentos.dart';
 import 'package:tabloide_core/src/theme/app_icones.dart';
-import 'package:tabloide_core/src/theme/app_layout.dart';
 import 'package:tabloide_core/src/widgets/app_aviso.dart';
-import 'package:tabloide_core/src/widgets/esqueleto.dart';
+import 'package:tabloide_core/src/widgets/app_aviso_filial_fora_do_ar.dart';
+import 'package:tabloide_core/src/widgets/app_imagem_qr_code.dart';
 
 enum SituacaoPaginaFilial { panfleto, produtos, vazia }
 
@@ -23,6 +23,7 @@ class AppCartaoPaginaFilial extends StatelessWidget {
     required this.aoCompartilhar,
     this.qrCode,
     this.qrCodeFalhou = false,
+    this.qrCodeAtivo = true,
   });
 
   final String nomeFilial;
@@ -38,6 +39,9 @@ class AppCartaoPaginaFilial extends StatelessWidget {
   final Uint8List? qrCode;
 
   final bool qrCodeFalhou;
+
+  /// `false` = o lojista desligou o QR Code da filial (RN80).
+  final bool qrCodeAtivo;
 
   final VoidCallback aoAbrir;
 
@@ -68,7 +72,6 @@ class AppCartaoPaginaFilial extends StatelessWidget {
         cores.onSurfaceVariant,
       ),
     };
-    final qrCode = this.qrCode;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppEspacamentos.md),
@@ -91,6 +94,10 @@ class AppCartaoPaginaFilial extends StatelessWidget {
                 mensagem: 'Sua página está fora do ar até a conta ser ativada.',
               ),
             ],
+            if (!qrCodeAtivo) ...[
+              const SizedBox(height: AppEspacamentos.sm),
+              const AppAvisoFilialForaDoAr(),
+            ],
             const SizedBox(height: AppEspacamentos.sm),
             Text(
               urlPublica,
@@ -102,38 +109,10 @@ class AppCartaoPaginaFilial extends StatelessWidget {
             ),
             const SizedBox(height: AppEspacamentos.md),
             Center(
-              child: SizedBox.square(
-                dimension: AppLayout.ladoQrCode,
-                child: switch ((qrCode, qrCodeFalhou)) {
-                  (_, true) => Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.qr_code_2,
-                        size: AppIcones.destaque,
-                        color: cores.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: AppEspacamentos.xs),
-                      Text(
-                        'QR Code indisponível',
-                        textAlign: TextAlign.center,
-                        style: tema.textTheme.bodySmall?.copyWith(
-                          color: cores.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                  (final png?, false) => Image.memory(
-                    png,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.none,
-                    semanticLabel: 'QR Code da página da filial $nomeFilial',
-                  ),
-                  (null, false) => const Esqueleto(
-                    altura: AppLayout.ladoQrCode,
-                    largura: AppLayout.ladoQrCode,
-                  ),
-                },
+              child: AppImagemQrCode(
+                qrCode: qrCode,
+                falhou: qrCodeFalhou,
+                descricao: 'QR Code da página da filial $nomeFilial',
               ),
             ),
             const SizedBox(height: AppEspacamentos.md),
