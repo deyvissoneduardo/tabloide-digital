@@ -13,6 +13,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Alterado
 - Com o link de categoria liberado, "Renomear categoria" passa a "Editar categoria".
+- O menu de baixo mostra só os ícones quando algum rótulo não cabe numa linha (tela estreita ou fonte ampliada).
 
 ## [0.0.3] - 2026-12-09
 

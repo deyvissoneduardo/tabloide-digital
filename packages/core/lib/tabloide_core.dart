@@ -115,6 +115,7 @@ export 'src/utils/whatsapp.dart';
 export 'src/widgets/app_aceite_termos.dart';
 export 'src/widgets/app_aviso.dart';
 export 'src/widgets/app_aviso_filial_fora_do_ar.dart';
+export 'src/widgets/app_barra_secoes.dart';
 export 'src/widgets/app_botao_principal.dart';
 export 'src/widgets/app_botao_texto.dart';
 export 'src/widgets/app_campo_campanha.dart';

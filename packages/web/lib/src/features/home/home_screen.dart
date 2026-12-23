@@ -93,17 +93,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         body: conteudo,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: secoes.indexOf(controller.secao),
-          onDestinationSelected: _selecionar(context, secoes),
-          destinations: [
-            for (final s in secoes)
-              NavigationDestination(
-                icon: Icon(s.icone),
-                selectedIcon: Icon(s.iconeSelecionado),
-                label: s.titulo,
-              ),
-          ],
+        bottomNavigationBar: AppBarraSecoes(
+          secoes: secoes,
+          secao: controller.secao,
+          aoSelecionar: _selecionar(context, secoes),
         ),
       );
     }

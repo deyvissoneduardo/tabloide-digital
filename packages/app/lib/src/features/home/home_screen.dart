@@ -100,17 +100,10 @@ class _HomeScreenState extends State<HomeScreen> {
         SecaoPainel.pagina => const SecaoPagina(),
         SecaoPainel.qrCodes => const SecaoQrCodes(),
       },
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: secoes.indexOf(secao),
-        onDestinationSelected: (i) => _selecionar(context, secoes[i]),
-        destinations: [
-          for (final s in secoes)
-            NavigationDestination(
-              icon: Icon(s.icone),
-              selectedIcon: Icon(s.iconeSelecionado),
-              label: s.titulo,
-            ),
-        ],
+      bottomNavigationBar: AppBarraSecoes(
+        secoes: secoes,
+        secao: secao,
+        aoSelecionar: (i) => _selecionar(context, secoes[i]),
       ),
     );
   }

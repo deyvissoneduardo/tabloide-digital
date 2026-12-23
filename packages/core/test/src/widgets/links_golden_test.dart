@@ -92,4 +92,25 @@ void main() {
       ],
     ),
   );
+
+  goldenTest(
+    'Cenário: Dado o menu com 6 itens, então os rótulos aparecem onde cabem e só os ícones no estreito',
+    fileName: 'barra_secoes',
+    builder: () => GoldenTestGroup(
+      children: [
+        for (final largura in const [390.0, 320.0])
+          GoldenTestScenario(
+            name: '${largura.toInt()} px',
+            constraints: BoxConstraints.tightFor(width: largura, height: 120),
+            child: montarComMarca(
+              AppBarraSecoes(
+                secoes: SecaoPainel.values,
+                secao: SecaoPainel.inicio,
+                aoSelecionar: (_) {},
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
