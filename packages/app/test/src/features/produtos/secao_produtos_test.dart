@@ -60,7 +60,7 @@ void main() {
     );
 
     testWidgets(
-      'Cenário: Dado um produto vencido, então ele aparece com o selo e o toque não abre a edição (RN26)',
+      'Cenário: Dado um produto vencido, então ele aparece com o selo e o toque abre a edição (RN26)',
       (tester) async {
         await abrir(
           tester,
@@ -72,7 +72,7 @@ void main() {
         await tester.tap(find.text('Açúcar cristal · 1kg'));
         await tester.pumpAndSettle();
 
-        expect(find.byType(ProdutoFormScreen), findsNothing);
+        expect(find.byType(ProdutoFormScreen), findsOneWidget);
       },
     );
 

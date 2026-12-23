@@ -14,6 +14,14 @@ void main() {
       expect(_vigencia(SituacaoVigencia.agendado).podeAlterarInicio, isTrue);
     });
 
+    test('Cenário: Dado um vencido, então a data de início só pode mudar se ele for editável (RN26)', () {
+      expect(_vigencia(SituacaoVigencia.vencido).podeAlterarInicio, isTrue);
+      expect(
+        _vigencia(SituacaoVigencia.vencido, editavel: false).podeAlterarInicio,
+        isFalse,
+      );
+    });
+
     test('Cenário: Dado um item já vigente, então a data de início fica travada (RN26)', () {
       expect(_vigencia(SituacaoVigencia.vigente).podeAlterarInicio, isFalse);
     });

@@ -199,6 +199,44 @@ void main() {
     );
 
     testWidgets(
+      'Cenário: Dado um produto vencido, então aviso que precisa de novas datas e o início fica liberado (RN26)',
+      (tester) async {
+        await abrir(tester, produto: produtoFakeVencido);
+
+        expect(
+          find.text(
+            'Produto vencido. Defina novas datas para publicar de novo.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widget<TextFormField>(_campo('Data de início (opcional)'))
+              .enabled,
+          isTrue,
+        );
+        expect(
+          find.text('Se você mudar só a data limite, começa hoje.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado um produto vencido, quando removo a data limite e salvo, então envio só a data limite',
+      (tester) async {
+        await abrir(tester, produto: produtoFakeVencido);
+        repository.produtos.add(produtoFakeVencido);
+
+        await tester.tap(find.byTooltip('Limpar data limite (opcional)'));
+        await tester.pumpAndSettle();
+        await tocar(tester, 'Salvar produto');
+
+        expect(repository.edicoes.single.toJson(), {'dataLimite': null});
+      },
+    );
+
+    testWidgets(
       'Cenário: Dado um produto com foto, quando removo a foto e salvo, então chamo só a remoção e saio',
       (tester) async {
         await abrir(tester, produto: produtoFake);

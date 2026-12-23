@@ -12,7 +12,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - **Alerta de filial fora do ar (RN80):** aparece no Início, na página "QR Codes" e na tela do link quando o QR Code da filial está desligado.
 
 ### Alterado
-- A lista de produtos mostra também os vencidos, no fim de cada categoria e só para consulta (RN26), e cada produto ganha um selo: "Em vigência", "Agendado" ou "Vencido".
+- A lista de produtos mostra também os vencidos, no fim de cada categoria, e cada produto ganha um selo: "Em vigência", "Agendado" ou "Vencido".
+- Produtos vencidos podem ser editados: com novas datas, voltam a vigentes ou agendados, com o mesmo link e QR Code (RN26). Depende da API com a mesma mudança.
 - Com o link de categoria liberado, "Renomear categoria" passa a "Editar categoria".
 - O menu de baixo mostra só os ícones quando algum rótulo não cabe numa linha (tela estreita ou fonte ampliada).
 

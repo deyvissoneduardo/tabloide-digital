@@ -192,7 +192,7 @@ void main() {
       expect((await repository.editar(_filial, _id, pedido)).isSuccess, isTrue);
     });
 
-    test('Cenário: Dado um produto vencido (409), quando edito, então recebo FalhaApi ITEM_NAO_EDITAVEL (RN26)', () async {
+    test('Cenário: Dado um produto excluído (409), quando edito, então recebo FalhaApi ITEM_NAO_EDITAVEL (RN26)', () async {
       when(() => client.patch('$_caminho/$_id', corpo: any(named: 'corpo')))
           .thenAnswer(
             (_) async => resposta(409, {

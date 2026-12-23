@@ -75,7 +75,7 @@ final produtoFakeVencido = ProdutoResponse(
     dataInicio: DateTime(2026, 10, 1),
     dataLimite: DateTime(2026, 10, 15),
     situacao: SituacaoVigencia.vencido,
-    editavel: false,
+    editavel: true,
   ),
   criadoEm: DateTime.utc(2026, 10, 1, 9),
   atualizadoEm: DateTime.utc(2026, 10, 1, 9),

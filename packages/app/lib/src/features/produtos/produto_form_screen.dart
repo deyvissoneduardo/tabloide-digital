@@ -64,6 +64,9 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
   bool get _inicioTravado =>
       !(widget.produto?.vigencia.podeAlterarInicio ?? true);
 
+  bool get _vencido =>
+      widget.produto?.vigencia.situacao == SituacaoVigencia.vencido;
+
   @override
   void initState() {
     super.initState();
@@ -201,6 +204,14 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
       body: AppFormulario(
         chave: _formulario,
         children: [
+          if (_vencido) ...[
+            const AppAviso(
+              tipo: TipoAviso.alerta,
+              mensagem:
+                  'Produto vencido. Defina novas datas para publicar de novo.',
+            ),
+            const SizedBox(height: AppEspacamentos.md),
+          ],
           AppCampoTexto(
             controller: _nome,
             rotulo: 'Nome do produto',
@@ -315,6 +326,8 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
             erro: controller.erroDoCampo('dataInicio'),
             dica: _inicioTravado
                 ? 'Produto vigente: a data de início não muda mais.'
+                : _vencido
+                ? 'Se você mudar só a data limite, começa hoje.'
                 : 'Sem data: começa hoje, ao publicar.',
             aoMudar: (data) {
               controller.limparErroDoCampo('dataInicio');

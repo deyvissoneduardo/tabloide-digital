@@ -34,14 +34,15 @@ void main() {
   );
 
   goldenTest(
-    'Cenário: Dado o formulário de produto do app, então novo e edição de vigente seguem a marca',
+    'Cenário: Dado o formulário de produto do app, então novo e edição de vigente e de vencido seguem a marca',
     fileName: 'produto_form_screen_app_light',
     builder: () => GoldenTestGroup(
-      columns: 2,
+      columns: 3,
       children: [
         for (final (estado, produto) in [
           ('novo', null),
           ('edição de vigente', produtoFake),
+          ('edição de vencido', produtoFakeVencido),
         ])
           GoldenTestScenario(
             name: estado,
