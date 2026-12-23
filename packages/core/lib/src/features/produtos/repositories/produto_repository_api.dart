@@ -45,6 +45,7 @@ final class ProdutoRepositoryApi implements ProdutoRepository {
         'situacao': [
           SituacaoVigencia.vigente.codigo,
           SituacaoVigencia.agendado.codigo,
+          SituacaoVigencia.vencido.codigo,
         ].join(','),
         'pagina': pagina,
         'porPagina': _porPagina,

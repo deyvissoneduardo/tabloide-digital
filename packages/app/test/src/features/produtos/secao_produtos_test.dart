@@ -60,6 +60,46 @@ void main() {
     );
 
     testWidgets(
+      'Cenário: Dado um produto vencido, então ele aparece com o selo e o toque não abre a edição (RN26)',
+      (tester) async {
+        await abrir(
+          tester,
+          listaProdutos: [produtoFakeVencido],
+          listaCategorias: [categoriaFake],
+        );
+
+        expect(find.text('Vencido'), findsOneWidget);
+        await tester.tap(find.text('Açúcar cristal · 1kg'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ProdutoFormScreen), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado um produto vencido, quando peço para excluir, então a confirmação diz que ele já saiu da página',
+      (tester) async {
+        await abrir(
+          tester,
+          listaProdutos: [produtoFakeVencido],
+          listaCategorias: [categoriaFake],
+        );
+
+        await tester.tap(find.byTooltip('Ações do produto Açúcar cristal'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Excluir'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Ele já saiu da página da filial e agora sai também desta lista.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
       'Cenário: Dado nenhuma categoria, então oriento criar a primeira categoria (RN19)',
       (tester) async {
         await abrir(tester);

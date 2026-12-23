@@ -17,6 +17,7 @@ class _ComponentesProduto extends StatelessWidget {
       const SizedBox(height: AppEspacamentos.md),
       AppCartaoProduto(produto: produtoFake, aoEscolherAcao: (_) {}),
       AppCartaoProduto(produto: produtoFakeAgendado, aoEscolherAcao: (_) {}),
+      AppCartaoProduto(produto: produtoFakeVencido, aoEscolherAcao: (_) {}),
       const SizedBox(height: AppEspacamentos.md),
       AppCampoImagem(
         rotulo: 'Foto do produto (opcional)',
@@ -39,8 +40,8 @@ void main() {
     builder: () => GoldenTestGroup(
       children: [
         GoldenTestScenario(
-          name: 'Categorias, produtos vigente e agendado, foto com remover',
-          constraints: const BoxConstraints.tightFor(width: 360, height: 900),
+          name: 'Categorias, produtos vigente, agendado e vencido, foto com remover',
+          constraints: const BoxConstraints.tightFor(width: 360, height: 1100),
           child: montarComMarca(
             const SizedBox.expand(child: _ComponentesProduto()),
           ),

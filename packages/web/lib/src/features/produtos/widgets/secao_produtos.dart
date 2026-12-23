@@ -82,7 +82,9 @@ class _SecaoProdutosState extends State<SecaoProdutos> {
     final confirmou = await confirmarExclusao(
       context,
       titulo: 'Excluir ${produto.nome}?',
-      mensagem: 'Ele sai da página da filial na hora. Para publicar de novo, cadastre um novo produto.',
+      mensagem: produto.vigencia.situacao == SituacaoVigencia.vencido
+          ? 'Ele já saiu da página da filial e agora sai também desta lista.'
+          : 'Ele sai da página da filial na hora. Para publicar de novo, cadastre um novo produto.',
       rotuloConfirmar: 'Excluir produto',
     );
     if (!confirmou || !mounted) return;

@@ -13,7 +13,10 @@ void main() {
       columns: 2,
       children: [
         for (final (estado, produtos) in [
-          ('vigente e agendado', [produtoFake, produtoFakeAgendado]),
+          (
+            'vigente, agendado e vencido',
+            [produtoFake, produtoFakeAgendado, produtoFakeVencido],
+          ),
           ('vazia', <ProdutoResponse>[]),
         ])
           GoldenTestScenario(

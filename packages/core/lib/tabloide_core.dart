@@ -158,6 +158,7 @@ export 'src/widgets/app_previa_panfleto.dart';
 export 'src/widgets/app_previa_produto.dart';
 export 'src/widgets/app_ranking_filiais.dart';
 export 'src/widgets/app_seletor_cor.dart';
+export 'src/widgets/app_selo_vigencia.dart';
 export 'src/widgets/app_topico_suporte.dart';
 export 'src/widgets/esqueleto.dart';
 export 'src/widgets/estado_vazio.dart';

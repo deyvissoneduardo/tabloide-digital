@@ -32,6 +32,14 @@ void main() {
       );
     });
 
+    test('Cenário: Dado um produto vencido do cadastro, então aviso que a oferta terminou e não ofereço a etiqueta', () {
+      final item = ItemDoLink.produto(produtoFakeVencido, linkProdutoFake);
+
+      expect(item.situacao, SituacaoLink.vencido);
+      expect(item.aviso, startsWith('Esta oferta terminou.'));
+      expect(item.podeBaixarEtiqueta, isFalse);
+    });
+
     test('Cenário: Dado um agendado vindo da lista, sem data, então o aviso não inventa uma', () {
       expect(
         ItemDoLink.daLista(_item(TipoLink.produto, SituacaoLink.agendado))

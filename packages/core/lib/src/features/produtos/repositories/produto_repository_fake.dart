@@ -61,6 +61,26 @@ final produtoFakeAgendado = ProdutoResponse(
   atualizadoEm: DateTime.utc(2026, 10, 19, 9),
 );
 
+final produtoFakeVencido = ProdutoResponse(
+  id: '0192f0d0-a062-7f54-9b7e-5a6b7c8d9e07',
+  filialId: '0192f0b4-7d3f-7c21-8e4b-2d3e4f5a6b02',
+  categoria: const CategoriaDoProduto(
+    id: '0192f0c1-9f51-7e43-8a6d-4f5a6b7c8d04',
+    nome: 'Mercearia',
+  ),
+  nome: 'Açúcar cristal',
+  quantidade: '1kg',
+  precoPromocionalCentavos: 399,
+  vigencia: Vigencia(
+    dataInicio: DateTime(2026, 10, 1),
+    dataLimite: DateTime(2026, 10, 15),
+    situacao: SituacaoVigencia.vencido,
+    editavel: false,
+  ),
+  criadoEm: DateTime.utc(2026, 10, 1, 9),
+  atualizadoEm: DateTime.utc(2026, 10, 1, 9),
+);
+
 final produtoFakeComLink = _comLink(produtoFake, linkProdutoFake);
 
 final class ProdutoRepositoryFake implements ProdutoRepository {

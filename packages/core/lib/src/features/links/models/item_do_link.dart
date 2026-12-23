@@ -25,6 +25,7 @@ final class ItemDoLink {
         situacao: switch (produto.vigencia.situacao) {
           SituacaoVigencia.vigente => SituacaoLink.noAr,
           SituacaoVigencia.agendado => SituacaoLink.agendado,
+          SituacaoVigencia.vencido => SituacaoLink.vencido,
         },
         dataInicio: produto.vigencia.dataInicio,
       );

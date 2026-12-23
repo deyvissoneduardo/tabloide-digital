@@ -34,6 +34,7 @@ void main() {
     test('Cenário: Dado o código da API, quando procuro a situação, então acho a certa ou nula', () {
       expect(SituacaoVigencia.doCodigo('VIGENTE'), SituacaoVigencia.vigente);
       expect(SituacaoVigencia.doCodigo('AGENDADO'), SituacaoVigencia.agendado);
+      expect(SituacaoVigencia.doCodigo('VENCIDO'), SituacaoVigencia.vencido);
       expect(SituacaoVigencia.doCodigo('OUTRA'), isNull);
     });
   });

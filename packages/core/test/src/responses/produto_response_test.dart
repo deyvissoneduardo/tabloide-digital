@@ -78,9 +78,9 @@ void main() {
       );
     });
 
-    test('Cenário: Dado uma situação fora de vigente e agendado, quando leio, então lança FormatException', () {
+    test('Cenário: Dado uma situação fora de vigente, agendado e vencido, quando leio, então lança FormatException', () {
       expect(
-        () => ProdutoResponse.fromJson(corpoProduto(situacao: 'VENCIDO')),
+        () => ProdutoResponse.fromJson(corpoProduto(situacao: 'EXCLUIDO')),
         throwsFormatException,
       );
     });
