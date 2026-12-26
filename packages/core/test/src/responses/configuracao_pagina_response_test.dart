@@ -107,5 +107,69 @@ void main() {
         expect(novas.com(CorPagina.neutra, null), cores);
       },
     );
+
+    group('links das lojas de aplicativos (RN67)', () {
+      ConfiguracaoPaginaResponse ler(Object? lojasApp) =>
+          ConfiguracaoPaginaResponse.fromJson(
+            corpoConfiguracaoPagina()..['lojasApp'] = lojasApp,
+          );
+
+      test('Cenário: Dado as duas lojas liberadas com link, quando leio, então guardo os dois links', () {
+        expect(
+          ler({
+            'android': {'liberado': true, 'url': lojasAppFake.android.url},
+            'ios': {'liberado': true, 'url': lojasAppFake.ios.url},
+          }).lojasApp,
+          lojasAppFake,
+        );
+      });
+
+      test('Cenário: Dado lojas liberadas sem link, quando leio, então ficam liberadas e sem botão', () {
+        final lojas = ler({
+          'android': {'liberado': true, 'url': null},
+          'ios': {'liberado': true, 'url': null},
+        }).lojasApp;
+
+        expect(lojas, lojasAppSemLinkFake);
+        expect(lojas.algumaLiberada, isTrue);
+        expect(lojas.android.urlVisivel, isNull);
+      });
+
+      for (final (nome, valor) in <(String, Object?)>[
+        ('null', null),
+        ('de outro tipo', 'x'),
+        ('vazio', <String, Object?>{}),
+        (
+          'com as lojas não liberadas',
+          {
+            'android': {'liberado': false, 'url': null},
+            'ios': {'liberado': false, 'url': null},
+          },
+        ),
+      ]) {
+        test(
+          'Cenário: Dado lojasApp $nome, quando leio, então nenhuma loja é liberada',
+          () {
+            expect(ler(valor).lojasApp, const LojasAppResponse());
+            expect(ler(valor).lojasApp.algumaLiberada, isFalse);
+          },
+        );
+      }
+
+      test('Cenário: Dado uma API antiga sem lojasApp, quando leio, então nenhuma loja é liberada', () {
+        expect(
+          ConfiguracaoPaginaResponse.fromJson(corpoConfiguracaoPagina())
+              .lojasApp
+              .algumaLiberada,
+          isFalse,
+        );
+      });
+
+      test('Cenário: Dado uma loja não liberada com link, então o link não vira botão (RN69)', () {
+        const loja = LojaAppResponse(url: 'https://apps.apple.com/br/app/x');
+
+        expect(loja.urlVisivel, isNull);
+      });
+    });
   });
 }

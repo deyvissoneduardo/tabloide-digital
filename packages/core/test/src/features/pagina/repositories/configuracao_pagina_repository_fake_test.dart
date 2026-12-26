@@ -73,5 +73,22 @@ void main() {
         const Failure<Falha, ConfiguracaoPaginaResponse>(FalhaSemConexao()),
       );
     });
+
+    test('Cenário: Dado o link do iOS apagado, quando edito, então só ele some e as lojas seguem liberadas', () async {
+      final salva = configuracaoPaginaFake.copiar(lojasApp: lojasAppFake);
+      final novas = LojasAppResponse(
+        android: lojasAppFake.android,
+        ios: const LojaAppResponse(liberado: true),
+      );
+      final fake = ConfiguracaoPaginaRepositoryFake(configuracao: salva);
+
+      final nova = _valor(
+        await fake.editar(
+          ConfiguracaoPaginaRequest.entre(salva, salva.copiar(lojasApp: novas)),
+        ),
+      );
+
+      expect(nova?.lojasApp, novas);
+    });
   });
 }

@@ -1,7 +1,9 @@
 enum SituacaoVigencia {
   vigente('VIGENTE', 'Vigente'),
 
-  agendado('AGENDADO', 'Agendado');
+  agendado('AGENDADO', 'Agendado'),
+
+  vencido('VENCIDO', 'Vencido');
 
   const SituacaoVigencia(this.codigo, this.rotulo);
 

@@ -115,6 +115,11 @@ class PaginaController extends ChangeNotifier {
 
   bool get temMudancas => ordemMudou || aparenciaMudou;
 
+  /// Um link recusado pela API pararia a publicação depois do envio das
+  /// imagens; por isso ele bloqueia o "Publicar" (RN68).
+  bool get podePublicar =>
+      temMudancas && !_bloqueado && _aparenciaEmEdicao.linksValidos;
+
   bool get publicando => _publicando;
 
   bool get bloqueado => _bloqueado;
@@ -215,7 +220,11 @@ class PaginaController extends ChangeNotifier {
     switch (fim) {
       case Failure(falha: FalhaApi(codigo: 'LOJISTA_DESATIVADO')):
         _bloqueado = true;
-      case Failure(falha: FalhaApi(codigo: 'ESTRUTURA_INVALIDA')):
+      case Failure(
+        falha: FalhaApi(
+          codigo: 'ESTRUTURA_INVALIDA' || 'FUNCIONALIDADE_NAO_LIBERADA',
+        ),
+      ):
         notifyListeners();
         await carregar(filialId);
         return fim;

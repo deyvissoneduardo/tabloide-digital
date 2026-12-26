@@ -57,6 +57,7 @@ class AppCartaoPanfleto extends StatelessWidget {
         title: Text(switch (vigencia.situacao) {
           SituacaoVigencia.vigente => 'Vigente desde $inicio',
           SituacaoVigencia.agendado => 'Agendado para $inicio',
+          SituacaoVigencia.vencido => 'Vencido, valia desde $inicio',
         }),
         subtitle: Text(switch (vigencia.dataLimite) {
           final limite? => 'Válido até ${DataDia.curta(limite)}',

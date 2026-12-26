@@ -94,6 +94,51 @@ void main() {
           isTrue,
         );
       });
+
+      test('Cenário: Dado só o link do Android trocado, quando comparo, então só ele vai em lojasApp (RN68)', () {
+        final salvo = configuracaoPaginaFake.copiar(lojasApp: lojasAppFake);
+        const novo = 'https://play.google.com/store/apps/details?id=novo';
+
+        expect(
+          ConfiguracaoPaginaRequest.entre(
+            salvo,
+            salvo.copiar(
+              lojasApp: LojasAppResponse(
+                android: const LojaAppResponse(liberado: true, url: novo),
+                ios: lojasAppFake.ios,
+              ),
+            ),
+          ).toJson(),
+          {
+            'lojasApp': {'android': novo},
+          },
+        );
+      });
+
+      test(
+        'Cenário: Dado os links apagados, quando comparo, então vão como null',
+        () {
+          expect(
+            ConfiguracaoPaginaRequest.entre(
+              configuracaoPaginaFake.copiar(lojasApp: lojasAppFake),
+              configuracaoPaginaFake.copiar(lojasApp: lojasAppSemLinkFake),
+            ).toJson(),
+            {
+              'lojasApp': {'android': null, 'ios': null},
+            },
+          );
+        },
+      );
+
+      test('Cenário: Dado lojas não liberadas com links diferentes, quando comparo, então o pedido é vazio (RN67)', () {
+        expect(
+          ConfiguracaoPaginaRequest.entre(
+            configuracaoPaginaFake,
+            configuracaoPaginaFake.copiar(lojasApp: lojasAppFake),
+          ).vazio,
+          isTrue,
+        );
+      });
     },
   );
 }

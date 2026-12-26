@@ -30,6 +30,20 @@ final _banana = ProdutoResponse(
   atualizadoEm: DateTime.utc(2026, 10, 20),
 );
 
+final _bananaComLink = ProdutoResponse(
+  id: _banana.id,
+  filialId: _banana.filialId,
+  categoria: _banana.categoria,
+  nome: _banana.nome,
+  quantidade: _banana.quantidade,
+  precoPromocionalCentavos: _banana.precoPromocionalCentavos,
+  precoOriginalCentavos: _banana.precoOriginalCentavos,
+  vigencia: _banana.vigencia,
+  criadoEm: _banana.criadoEm,
+  atualizadoEm: _banana.atualizadoEm,
+  link: linkProdutoFake,
+);
+
 final _hortifruti = CategoriaResponse(
   id: estruturaFake.categorias.first.id,
   nome: 'Hortifrúti',
@@ -80,6 +94,7 @@ void main() {
       List<FilialResponse>? filiais,
       bool assentar = true,
       LinkServiceDeTeste? linkService,
+      FuncionalidadesRepositoryFake? funcionalidades,
     }) async {
       tester.view.physicalSize = tamanho;
       tester.view.devicePixelRatio = 1;
@@ -96,6 +111,7 @@ void main() {
           filiais: controller,
           pagina: pagina,
           linkService: linkService,
+          funcionalidades: funcionalidades,
           produtoRepository: produtos,
           categoriaRepository: CategoriaRepositoryFake(
             categorias: [_hortifruti],
@@ -538,6 +554,120 @@ void main() {
       },
     );
 
+    group('aplicativo da loja (RN67–RN69)', () {
+      const rotuloAndroid = 'Link na Google Play';
+      const rotuloIos = 'Link na App Store';
+
+      testWidgets(
+        'Cenário: Dado nenhuma loja liberada, quando abro a Aparência, então não há a parte do aplicativo',
+        (tester) async {
+          await abrirAparencia(tester);
+
+          expect(find.text('Aplicativo da loja'), findsNothing);
+          expect(_campo(rotuloAndroid), findsNothing);
+          expect(_campo(rotuloIos), findsNothing);
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado só o iOS liberado, quando abro a Aparência, então só o campo da App Store aparece',
+        (tester) async {
+          configuracao.configuracao = const ConfiguracaoPaginaResponse(
+            lojasApp: LojasAppResponse(ios: LojaAppResponse(liberado: true)),
+          );
+          await abrirAparencia(tester);
+
+          expect(find.text('Aplicativo da loja'), findsOneWidget);
+          expect(_campo(rotuloAndroid), findsNothing);
+          expect(_campo(rotuloIos), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado um link inválido, quando digito, então o erro aparece e "Publicar" desabilita; com o link certo, publico',
+        (tester) async {
+          configuracao.configuracao = const ConfiguracaoPaginaResponse(
+            lojasApp: lojasAppSemLinkFake,
+          );
+          await abrirAparencia(tester);
+
+          await tester.enterText(_campo(rotuloAndroid), 'minha loja');
+          await tester.pumpAndSettle();
+          expect(
+            find.textContaining('Cole o link do aplicativo na Google Play'),
+            findsOneWidget,
+          );
+          expect(tester.widget<ElevatedButton>(_publicar).onPressed, isNull);
+
+          await tester.enterText(
+            _campo(rotuloAndroid),
+            lojasAppFake.android.url!,
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(_publicar);
+          await tester.pumpAndSettle();
+
+          expect(configuracao.pedidos.single.toJson(), {
+            'lojasApp': {'android': lojasAppFake.android.url},
+          });
+          expect(
+            find.text('Página publicada. Ela atualiza em até 1 minuto.'),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets(
+        'Cenário: Dado a loja deixou de ser liberada, quando publico, então a página recarrega e o aviso de erro aparece',
+        (tester) async {
+          configuracao
+            ..configuracao = const ConfiguracaoPaginaResponse(
+              lojasApp: lojasAppFake,
+            )
+            ..falhaAoEditar = const FalhaApi(
+              codigo: 'FUNCIONALIDADE_NAO_LIBERADA',
+              mensagem: 'Seu plano não tem esta funcionalidade.',
+            );
+          await abrirAparencia(tester);
+          await tester.enterText(_campo(rotuloIos), '');
+          await tester.pumpAndSettle();
+          configuracao.configuracao = ConfiguracaoPaginaResponse.padrao;
+
+          await tester.tap(_publicar);
+          await tester.pumpAndSettle();
+
+          expect(
+            find.text('Seu plano não tem esta funcionalidade.'),
+            findsOneWidget,
+          );
+          expect(pagina.aparenciaEmEdicao.iosLiberado, isFalse);
+        },
+      );
+
+      for (final (nome, abre) in [('abre', true), ('não abre', false)]) {
+        testWidgets(
+          'Cenário: Dado a prévia com os botões e um link que $nome, quando toco na loja, então ${abre ? 'abro o link dela' : 'aparece o aviso de erro'}',
+          (tester) async {
+            configuracao.configuracao = const ConfiguracaoPaginaResponse(
+              lojasApp: lojasAppFake,
+            );
+            final link = LinkServiceDeTeste(abre: abre);
+            await abrir(tester, linkService: link);
+            await verPrevia(tester);
+
+            await tester.tap(find.text('App Store'));
+            await tester.pumpAndSettle();
+
+            expect(link.abertos, [lojasAppFake.ios.url]);
+            expect(
+              find.text('Não conseguimos abrir a loja de aplicativos.'),
+              abre ? findsNothing : findsOneWidget,
+            );
+          },
+        );
+      }
+    });
+
     testWidgets(
       'Cenário: Dado a ordem pendente, quando toco num produto e salvo o formulário, então o produto muda no editor e a ordem continua pendente (E10)',
       (tester) async {
@@ -560,6 +690,35 @@ void main() {
         expect(pagina.temMudancas, isTrue);
         expect(estrutura.pedidos, isEmpty);
         expect(tester.widget<ElevatedButton>(_publicar).onPressed, isNotNull);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado a filial com o QR Code desligado, quando abro o produto pelo editor e desligo o link, então a ajuda diz que a página está fora do ar (RN80)',
+      (tester) async {
+        produtos = ProdutoRepositoryFake(produtos: [_bananaComLink]);
+        await abrir(
+          tester,
+          filiais: [filialFake.comQrCodeAtivo(qrCodeAtivo: false)],
+          funcionalidades: FuncionalidadesRepositoryFake(
+            funcionalidades: funcionalidadesLinksFake,
+          ),
+        );
+
+        await tester.tap(find.text('Banana prata'));
+        await tester.pumpAndSettle();
+        final chave = find.text('Link e QR Code deste produto');
+        await tester.ensureVisible(chave);
+        await tester.tap(chave);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'A página da filial está fora do ar. '
+            'O QR Code impresso só volta a abrir quando o QR Code da filial for ativado.',
+          ),
+          findsOneWidget,
+        );
       },
     );
 

@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:tabloide_app/src/features/categorias/categorias_controller.dart';
+import 'package:tabloide_app/src/features/filiais/filiais_controller.dart';
+import 'package:tabloide_app/src/features/links/link_item_screen.dart';
 import 'package:tabloide_app/src/features/produtos/produto_form_controller.dart';
 import 'package:tabloide_app/src/features/produtos/produto_form_estado.dart';
 import 'package:tabloide_app/src/features/produtos/produtos_controller.dart';
@@ -50,17 +52,27 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
   late DateTime? _inicio = widget.produto?.vigencia.dataInicio;
   late DateTime? _limite = widget.produto?.vigencia.dataLimite;
 
+  /// Último produto salvo: muda quando os dados salvam e a foto falha.
+  late ProdutoResponse? _salvo = widget.produto;
+  late bool _linkAtivo = _tinhaLink;
+
   late final ProdutoFormController _controller;
+
+  bool get _tinhaLink => _salvo?.link != null;
 
   bool get _novo => widget.produto == null;
 
   bool get _inicioTravado =>
       !(widget.produto?.vigencia.podeAlterarInicio ?? true);
 
+  bool get _vencido =>
+      widget.produto?.vigencia.situacao == SituacaoVigencia.vencido;
+
   @override
   void initState() {
     super.initState();
     _controller = context.read<ProdutoFormController>();
+    _controller.carregarLiberacao();
   }
 
   @override
@@ -120,9 +132,12 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
   Future<void> _salvar() async {
     if (!(_formulario.currentState?.validate() ?? false)) return;
     final controller = _controller;
+    final linkAtivo = controller.linkLiberado && _linkAtivo != _tinhaLink
+        ? _linkAtivo
+        : null;
     await controller.salvar(
       filialId: widget.filialId,
-      produto: widget.produto,
+      produto: _salvo,
       request: ProdutoRequest(
         nome: _nome.text,
         categoriaId: _categoriaId!,
@@ -133,17 +148,33 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
         observacao: _observacao.text,
         dataInicio: _inicio,
         dataLimite: _limite,
+        linkAtivo: linkAtivo,
       ),
     );
     if (!mounted) return;
     if (controller.estado case ProdutoFormComFalha(:final atualizado?)) {
+      _salvo = atualizado;
       context.read<ProdutosController>().salvo(atualizado);
     }
     switch (controller.estado) {
       case ProdutoFormConcluido(:final produto):
         context.read<ProdutosController>().salvo(produto);
         mostrarAviso(context, _novo ? 'Produto publicado.' : 'Produto salvo.');
-        Navigator.of(context).pop(produto);
+        final link = produto.link;
+        if (widget.produto?.link != null || link == null) {
+          Navigator.of(context).pop(produto);
+          return;
+        }
+        await Navigator.of(context).pushReplacement<void, ProdutoResponse>(
+          MaterialPageRoute(
+            settings: const RouteSettings(name: 'link_item'),
+            builder: (_) => LinkItemScreen(
+              filialId: widget.filialId,
+              item: ItemDoLink.produto(produto, link),
+            ),
+          ),
+          result: produto,
+        );
       case ProdutoFormComFalha() when controller.temErroNosCampos:
         break;
       case ProdutoFormComFalha(:final falha):
@@ -157,6 +188,11 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
   Widget build(BuildContext context) {
     final controller = context.watch<ProdutoFormController>();
     final categorias = context.watch<CategoriasController>().categorias;
+    final filial = context
+        .watch<FiliaisController>()
+        .filiais
+        .where((f) => f.id == widget.filialId)
+        .firstOrNull;
     final enviando = controller.estado is ProdutoFormEnviando;
     final produto = widget.produto;
     final hoje = DataDia.hoje();
@@ -174,6 +210,14 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
       body: AppFormulario(
         chave: _formulario,
         children: [
+          if (_vencido) ...[
+            const AppAviso(
+              tipo: TipoAviso.alerta,
+              mensagem:
+                  'Produto vencido. Defina novas datas para publicar de novo.',
+            ),
+            const SizedBox(height: AppEspacamentos.md),
+          ],
           AppCampoTexto(
             controller: _nome,
             rotulo: 'Nome do produto',
@@ -288,6 +332,8 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
             erro: controller.erroDoCampo('dataInicio'),
             dica: _inicioTravado
                 ? 'Produto vigente: a data de início não muda mais.'
+                : _vencido
+                ? 'Se você mudar só a data limite, começa hoje.'
                 : 'Sem data: começa hoje, ao publicar.',
             aoMudar: (data) {
               controller.limparErroDoCampo('dataInicio');
@@ -316,6 +362,17 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
               setState(() => _limite = null);
             },
           ),
+          if (controller.linkLiberado) ...[
+            const SizedBox(height: AppEspacamentos.md),
+            AppCampoLinkItem(
+              tipo: TipoLink.produto,
+              valor: _linkAtivo,
+              jaTinhaLink: _tinhaLink,
+              filialNoAr: filial?.qrCodeAtivo ?? true,
+              habilitado: !enviando,
+              aoMudar: (valor) => setState(() => _linkAtivo = valor),
+            ),
+          ],
           const SizedBox(height: AppEspacamentos.lg),
           AppBotaoPrincipal(
             rotulo: _novo ? 'Publicar produto' : 'Salvar produto',

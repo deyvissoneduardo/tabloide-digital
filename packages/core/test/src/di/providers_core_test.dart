@@ -12,6 +12,10 @@ final class _ServicoDeTeste implements HomeService {
   @override
   Future<Either<Falha, ResumoPainel>> buscarResumo(List<String> filialIds) =>
       _repository.buscarResumo(filialIds);
+
+  @override
+  Future<Either<Falha, FuncionalidadesResponse>> buscarFuncionalidades() =>
+      FuncionalidadesRepositoryFake().obter();
 }
 
 void main() {
@@ -125,6 +129,14 @@ void main() {
           contexto.read<EstruturaRepository>(),
           isA<EstruturaRepositoryApi>(),
           reason: 'a seção Página fala com a API de verdade',
+        );
+        expect(
+          contexto.read<FuncionalidadesRepository>(),
+          isA<FuncionalidadesRepositoryApi>(),
+        );
+        expect(
+          contexto.read<LinkItemRepository>(),
+          isA<LinkItemRepositoryApi>(),
         );
         expect(contexto.read<Sessao>().ativa, isFalse);
       },

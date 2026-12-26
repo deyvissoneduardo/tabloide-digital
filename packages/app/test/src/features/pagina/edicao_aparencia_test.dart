@@ -72,5 +72,50 @@ void main() {
       expect(salva.comNomeBanner('  a   b ').nomeBanner, 'a b');
       expect(salva.comNomeBanner('   ').nomeBanner, isNull);
     });
+
+    group('links das lojas de aplicativos (RN67, RN68)', () {
+      final comLojas = configuracaoPaginaFake.copiar(lojasApp: lojasAppFake);
+
+      test('Cenário: Dado links salvos, quando crio a edição, então nada mudou e os links valem', () {
+        final edicao = EdicaoAparencia.de(comLojas);
+
+        expect(edicao.configuracao, comLojas);
+        expect(edicao.mudouDesde(comLojas), isFalse);
+        expect(edicao.linksValidos, isTrue);
+      });
+
+      test('Cenário: Dado um link inválido, quando edito, então há erro, a prévia fica sem o botão e o pedido leva o que foi digitado', () {
+        final edicao = EdicaoAparencia.de(comLojas).comLinkAndroid('loja');
+
+        expect(edicao.erroAndroid, isNotNull);
+        expect(edicao.erroIos, isNull);
+        expect(edicao.linksValidos, isFalse);
+        expect(edicao.configuracao.lojasApp.android.urlVisivel, isNull);
+        expect(edicao.configuracao.lojasApp.ios, lojasAppFake.ios);
+        expect(edicao.pedido(comLojas).toJson(), {
+          'lojasApp': {'android': 'loja'},
+        });
+      });
+
+      test('Cenário: Dado os links apagados, quando edito, então viram null e continuam válidos', () {
+        final edicao = EdicaoAparencia.de(comLojas)
+            .comLinkAndroid('')
+            .comLinkIos('  ');
+
+        expect(edicao.linksValidos, isTrue);
+        expect(edicao.pedido(comLojas).toJson(), {
+          'lojasApp': {'android': null, 'ios': null},
+        });
+      });
+
+      test('Cenário: Dado lojas não liberadas, então um link salvo inválido não gera erro', () {
+        final edicao = EdicaoAparencia.de(configuracaoPaginaFake)
+            .comLinkAndroid('loja')
+            .comLinkIos('loja');
+
+        expect(edicao.linksValidos, isTrue);
+        expect(edicao.pedido(configuracaoPaginaFake).vazio, isTrue);
+      });
+    });
   });
 }

@@ -34,6 +34,12 @@ void main() {
               Provider<ConfiguracaoPaginaRepository>.value(
                 value: ConfiguracaoPaginaRepositoryFake(),
               ),
+              Provider<FuncionalidadesRepository>.value(
+                value: FuncionalidadesRepositoryFake(),
+              ),
+              Provider<LinkItemRepository>.value(
+                value: LinkItemRepositoryFake(),
+              ),
               Provider<Sessao>.value(value: sessaoDeTeste()),
               Provider<Analytics>.value(value: AnalyticsFake()),
               ...providersApp(),
@@ -81,6 +87,12 @@ void main() {
         );
         expect(contexto.read<LinkServiceApp>(), isA<LinkServiceApp>());
         expect(contexto.read<SeletorPdf>(), isA<SeletorPdf>());
+        expect(
+          contexto.read<QrCodesController>().estado,
+          isA<QrCodesCarregando>(),
+        );
+        expect(contexto.read<LinkItemController>().codigo, isNull);
+        expect(contexto.read<ArquivoServiceApp>(), isA<ArquivoServiceApp>());
       },
     );
   });

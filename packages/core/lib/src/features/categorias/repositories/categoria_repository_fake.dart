@@ -5,6 +5,13 @@ import 'package:tabloide_core/src/features/categorias/models/contagem_produtos.d
 import 'package:tabloide_core/src/features/categorias/repositories/categoria_repository.dart';
 import 'package:tabloide_core/src/requests/categoria_request.dart';
 import 'package:tabloide_core/src/responses/categoria_response.dart';
+import 'package:tabloide_core/src/responses/link_item_response.dart';
+
+const linkCategoriaFake = LinkItemResponse(
+  codigo: 'c4Rk3mXa',
+  url: 'https://tabloide.app/f/k7Qm2xPa/c4Rk3mXa',
+  acessos: 120,
+);
 
 final categoriaFake = CategoriaResponse(
   id: '0192f0c1-9f51-7e43-8a6d-4f5a6b7c8d04',
@@ -22,6 +29,16 @@ final categoriaFakeVazia = CategoriaResponse(
   podeExcluir: true,
   criadoEm: DateTime.utc(2026, 10, 18, 13, 5),
   atualizadoEm: DateTime.utc(2026, 10, 18, 13, 5),
+);
+
+final categoriaFakeComLink = CategoriaResponse(
+  id: categoriaFake.id,
+  nome: categoriaFake.nome,
+  produtos: categoriaFake.produtos,
+  podeExcluir: categoriaFake.podeExcluir,
+  criadoEm: categoriaFake.criadoEm,
+  atualizadoEm: categoriaFake.atualizadoEm,
+  link: linkCategoriaFake,
 );
 
 final class CategoriaRepositoryFake implements CategoriaRepository {
@@ -65,6 +82,7 @@ final class CategoriaRepositoryFake implements CategoriaRepository {
         podeExcluir: true,
         criadoEm: agora,
         atualizadoEm: agora,
+        link: request.linkAtivo ?? false ? linkCategoriaFake : null,
       );
       categorias.add(categoria);
       return Success(categoria);
@@ -93,6 +111,11 @@ final class CategoriaRepositoryFake implements CategoriaRepository {
           podeExcluir: atual.podeExcluir,
           criadoEm: atual.criadoEm,
           atualizadoEm: DateTime.now().toUtc(),
+          link: switch (request.linkAtivo) {
+            true => linkCategoriaFake,
+            false => null,
+            null => atual.link,
+          },
         ),
       );
     });

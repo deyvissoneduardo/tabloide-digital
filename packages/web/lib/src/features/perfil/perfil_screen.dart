@@ -129,7 +129,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
     final home = context.read<HomeController>();
     await context.read<LoginController>().sair();
     filiais.limpar();
-    home.selecionar(SecaoPainel.inicio);
+    home.limpar();
     await navegador.pushAndRemoveUntil(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: 'login'),

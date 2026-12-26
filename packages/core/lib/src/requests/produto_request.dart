@@ -16,6 +16,7 @@ final class ProdutoRequest {
     this.observacao,
     this.dataInicio,
     this.dataLimite,
+    this.linkAtivo,
   });
 
   final String nome;
@@ -36,6 +37,9 @@ final class ProdutoRequest {
 
   final DateTime? dataLimite;
 
+  /// `null` = não envia: mantém como está (RN73).
+  final bool? linkAtivo;
+
   Map<String, Object> toJson() => {
     'nome': nome.trim(),
     'categoriaId': categoriaId,
@@ -46,6 +50,7 @@ final class ProdutoRequest {
     'observacao': ?_texto(observacao),
     if (dataInicio case final inicio?) 'dataInicio': DataDia.iso(inicio),
     if (dataLimite case final limite?) 'dataLimite': DataDia.iso(limite),
+    'linkAtivo': ?linkAtivo,
   };
 
   Map<String, String> toCampos() => {
@@ -63,7 +68,8 @@ final class ProdutoRequest {
       other.descricao == descricao &&
       other.observacao == observacao &&
       other.dataInicio == dataInicio &&
-      other.dataLimite == dataLimite;
+      other.dataLimite == dataLimite &&
+      other.linkAtivo == linkAtivo;
 
   @override
   int get hashCode => Object.hash(
@@ -76,6 +82,7 @@ final class ProdutoRequest {
     observacao,
     dataInicio,
     dataLimite,
+    linkAtivo,
   );
 
   @override

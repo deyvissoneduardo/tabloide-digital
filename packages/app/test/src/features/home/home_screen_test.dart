@@ -46,7 +46,7 @@ void main() {
           final barra = tester.widget<NavigationBar>(
             find.byType(NavigationBar),
           );
-          expect(barra.destinations, hasLength(SecaoPainel.values.length));
+          expect(barra.destinations, hasLength(controller.secoes.length));
           expect(barra.selectedIndex, SecaoPainel.inicio.index);
         },
       );

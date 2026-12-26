@@ -11,7 +11,10 @@ enum SecaoPainel {
 
   produtos('Produtos', Icons.sell_outlined, Icons.sell),
 
-  pagina('Página', Icons.web_outlined, Icons.web);
+  pagina('Página', Icons.web_outlined, Icons.web),
+
+  /// Só aparece com alguma liberação de link (RN82).
+  qrCodes('QR Codes', Icons.qr_code_2_outlined, Icons.qr_code_2);
 
   const SecaoPainel(this.titulo, this.icone, this.iconeSelecionado);
 
