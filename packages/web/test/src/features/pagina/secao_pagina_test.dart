@@ -30,6 +30,20 @@ final _banana = ProdutoResponse(
   atualizadoEm: DateTime.utc(2026, 10, 20),
 );
 
+final _bananaComLink = ProdutoResponse(
+  id: _banana.id,
+  filialId: _banana.filialId,
+  categoria: _banana.categoria,
+  nome: _banana.nome,
+  quantidade: _banana.quantidade,
+  precoPromocionalCentavos: _banana.precoPromocionalCentavos,
+  precoOriginalCentavos: _banana.precoOriginalCentavos,
+  vigencia: _banana.vigencia,
+  criadoEm: _banana.criadoEm,
+  atualizadoEm: _banana.atualizadoEm,
+  link: linkProdutoFake,
+);
+
 final _hortifruti = CategoriaResponse(
   id: estruturaFake.categorias.first.id,
   nome: 'Hortifrúti',
@@ -80,6 +94,7 @@ void main() {
       List<FilialResponse>? filiais,
       bool assentar = true,
       LinkServiceDeTeste? linkService,
+      FuncionalidadesRepositoryFake? funcionalidades,
     }) async {
       tester.view.physicalSize = tamanho;
       tester.view.devicePixelRatio = 1;
@@ -96,6 +111,7 @@ void main() {
           filiais: controller,
           pagina: pagina,
           linkService: linkService,
+          funcionalidades: funcionalidades,
           produtoRepository: produtos,
           categoriaRepository: CategoriaRepositoryFake(
             categorias: [_hortifruti],
@@ -674,6 +690,35 @@ void main() {
         expect(pagina.temMudancas, isTrue);
         expect(estrutura.pedidos, isEmpty);
         expect(tester.widget<ElevatedButton>(_publicar).onPressed, isNotNull);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado a filial com o QR Code desligado, quando abro o produto pelo editor e desligo o link, então a ajuda diz que a página está fora do ar (RN80)',
+      (tester) async {
+        produtos = ProdutoRepositoryFake(produtos: [_bananaComLink]);
+        await abrir(
+          tester,
+          filiais: [filialFake.comQrCodeAtivo(qrCodeAtivo: false)],
+          funcionalidades: FuncionalidadesRepositoryFake(
+            funcionalidades: funcionalidadesLinksFake,
+          ),
+        );
+
+        await tester.tap(find.text('Banana prata'));
+        await tester.pumpAndSettle();
+        final chave = find.text('Link e QR Code deste produto');
+        await tester.ensureVisible(chave);
+        await tester.tap(chave);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'A página da filial está fora do ar. '
+            'O QR Code impresso só volta a abrir quando o QR Code da filial for ativado.',
+          ),
+          findsOneWidget,
+        );
       },
     );
 

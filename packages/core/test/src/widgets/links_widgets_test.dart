@@ -132,15 +132,19 @@ void main() {
       testWidgets(
         'Cenário: Dado ${tipo.name}, então título e ajuda são dele; ao desligar um link salvo, a ajuda avisa do impresso',
         (tester) async {
-          Widget campo({required bool valor, required bool salvo}) =>
-              montarComMarca(
-                AppCampoLinkItem(
-                  tipo: tipo,
-                  valor: valor,
-                  jaTinhaLink: salvo,
-                  aoMudar: (_) {},
-                ),
-              );
+          Widget campo({
+            required bool valor,
+            required bool salvo,
+            bool filialNoAr = true,
+          }) => montarComMarca(
+            AppCampoLinkItem(
+              tipo: tipo,
+              valor: valor,
+              jaTinhaLink: salvo,
+              filialNoAr: filialNoAr,
+              aoMudar: (_) {},
+            ),
+          );
           await tester.pumpWidget(campo(valor: false, salvo: false));
           expect(find.text(titulo), findsOneWidget);
           expect(find.text(ajuda), findsOneWidget);
@@ -153,6 +157,24 @@ void main() {
             ),
             findsOneWidget,
           );
+
+          await tester.pumpWidget(
+            campo(valor: false, salvo: true, filialNoAr: false),
+          );
+          expect(
+            find.text(
+              'A página da filial está fora do ar. '
+              'O QR Code impresso só volta a abrir quando o QR Code da filial for ativado.',
+            ),
+            findsOneWidget,
+          );
+
+          for (final (valor, salvo) in [(false, false), (true, true)]) {
+            await tester.pumpWidget(
+              campo(valor: valor, salvo: salvo, filialNoAr: false),
+            );
+            expect(find.text(ajuda), findsOneWidget);
+          }
         },
       );
     }

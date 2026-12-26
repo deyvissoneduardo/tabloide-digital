@@ -17,6 +17,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Com o link de categoria liberado, "Renomear categoria" passa a "Editar categoria".
 - O menu de baixo mostra só os ícones quando algum rótulo não cabe numa linha (tela estreita ou fonte ampliada).
 
+### Corrigido
+- A tela "Link e QR Code" não oferece mais a etiqueta de categoria excluída, que a API recusa.
+- A tela "Link e QR Code" avisa quando a categoria está sem ofertas ou foi excluída.
+- Ao desligar um link com o QR Code da filial desligado, o aviso diz que a página da filial está fora do ar.
+- No cadastro, a ajuda ao desligar um link considera o QR Code da filial desligado.
+
 ## [0.0.3] - 2026-12-09
 
 ### Adicionado

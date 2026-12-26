@@ -8,6 +8,7 @@ class AppCampoLinkItem extends StatelessWidget {
     required this.valor,
     required this.jaTinhaLink,
     required this.aoMudar,
+    this.filialNoAr = true,
     this.habilitado = true,
   });
 
@@ -20,6 +21,9 @@ class AppCampoLinkItem extends StatelessWidget {
 
   final ValueChanged<bool> aoMudar;
 
+  /// Com o QR Code da filial desligado, nenhum impresso abre (RN80).
+  final bool filialNoAr;
+
   final bool habilitado;
 
   @override
@@ -30,6 +34,9 @@ class AppCampoLinkItem extends StatelessWidget {
       TipoLink.categoria => 'Link e QR Code desta categoria',
     }),
     subtitle: Text(switch (tipo) {
+      _ when jaTinhaLink && !valor && !filialNoAr =>
+        'A página da filial está fora do ar. '
+            'O QR Code impresso só volta a abrir quando o QR Code da filial for ativado.',
       _ when jaTinhaLink && !valor =>
         'O QR Code impresso vai abrir a página da filial. '
             'Se você ligar de novo, ele volta a funcionar.',

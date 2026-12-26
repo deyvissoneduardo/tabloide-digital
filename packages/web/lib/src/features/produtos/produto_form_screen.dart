@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:tabloide_web/src/features/categorias/categorias_controller.dart';
+import 'package:tabloide_web/src/features/filiais/filiais_controller.dart';
 import 'package:tabloide_web/src/features/links/link_item_screen.dart';
 import 'package:tabloide_web/src/features/produtos/produto_form_controller.dart';
 import 'package:tabloide_web/src/features/produtos/produto_form_estado.dart';
@@ -187,6 +188,11 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
   Widget build(BuildContext context) {
     final controller = context.watch<ProdutoFormController>();
     final categorias = context.watch<CategoriasController>().categorias;
+    final filial = context
+        .watch<FiliaisController>()
+        .filiais
+        .where((f) => f.id == widget.filialId)
+        .firstOrNull;
     final enviando = controller.estado is ProdutoFormEnviando;
     final produto = widget.produto;
     final hoje = DataDia.hoje();
@@ -362,6 +368,7 @@ class _ProdutoFormScreenState extends State<ProdutoFormScreen> {
               tipo: TipoLink.produto,
               valor: _linkAtivo,
               jaTinhaLink: _tinhaLink,
+              filialNoAr: filial?.qrCodeAtivo ?? true,
               habilitado: !enviando,
               aoMudar: (valor) => setState(() => _linkAtivo = valor),
             ),

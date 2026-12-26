@@ -66,10 +66,9 @@ final class ItemDoLink {
 
   bool get podeIncluirPreco => tipo == TipoLink.produto;
 
-  /// A API recusa a etiqueta de produto vencido ou excluído.
+  /// A API recusa a etiqueta de produto vencido e de item excluído.
   bool get podeBaixarEtiqueta =>
-      tipo == TipoLink.categoria ||
-      (situacao != SituacaoLink.vencido && situacao != SituacaoLink.excluido);
+      situacao != SituacaoLink.vencido && situacao != SituacaoLink.excluido;
 
   String? get aviso => switch ((tipo, situacao, dataInicio)) {
     (TipoLink.produto, SituacaoLink.agendado, final inicio?) =>
@@ -80,6 +79,11 @@ final class ItemDoLink {
           'Até lá, o link mostra as ofertas da filial.',
     (TipoLink.produto, SituacaoLink.vencido || SituacaoLink.excluido, _) =>
       'Esta oferta terminou. O link mostra as ofertas da filial.',
+    (TipoLink.categoria, SituacaoLink.semOfertas, _) =>
+      'Esta categoria está sem ofertas no momento. '
+          'O link mostra as outras ofertas da filial.',
+    (TipoLink.categoria, SituacaoLink.excluido, _) =>
+      'Esta categoria foi excluída. O link mostra as ofertas da filial.',
     _ => null,
   };
 }

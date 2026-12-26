@@ -135,6 +135,136 @@ void main() {
     );
 
     testWidgets(
+      'Cenário: Dado o QR Code da filial desligado, quando desligo um item, então aviso que a página está fora do ar',
+      (tester) async {
+        await abrir(
+          tester,
+          repository: LinkItemRepositoryFake(
+            filial: qrCodeFilialFake.comAtivo(ativo: false),
+          ),
+        );
+
+        await tocar(tester, chaveDe('Arroz Tipo 1'));
+
+        expect(links.chamadas.last, 'item p8Rk3mXa false');
+        expect(
+          find.text('Link desligado. A página da filial está fora do ar.'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('O QR Code agora abre a página da filial.'),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado uma categoria excluída com link, quando abro pela lista, então aviso e não ofereço a etiqueta',
+      (tester) async {
+        await abrir(
+          tester,
+          repository: LinkItemRepositoryFake(
+            itens: const [
+              LinkFilialItemResponse(
+                codigo: 'c4Rk3mXa',
+                tipo: TipoLink.categoria,
+                nome: 'Mercearia',
+                situacao: SituacaoLink.excluido,
+                ativo: true,
+                url: 'https://tabloide.app/f/k7Qm2xPa/c4Rk3mXa',
+                acessos: 120,
+              ),
+            ],
+          ),
+        );
+
+        await tocar(tester, find.text('Mercearia'));
+
+        expect(find.byType(LinkItemScreen), findsOneWidget);
+        expect(
+          find.text(
+            'Esta categoria foi excluída. O link mostra as ofertas da filial.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Baixar etiqueta'), findsNothing);
+      },
+    );
+
+    for (final (situacao, aviso) in [
+      (SituacaoLink.noAr, null),
+      (
+        SituacaoLink.semOfertas,
+        'Esta categoria está sem ofertas no momento. O link mostra as outras ofertas da filial.',
+      ),
+    ]) {
+      testWidgets(
+        'Cenário: Dado uma categoria ${situacao.name}, quando abro pela lista, então a etiqueta aparece e o aviso segue a situação',
+        (tester) async {
+          await abrir(
+            tester,
+            repository: LinkItemRepositoryFake(
+              itens: [
+                LinkFilialItemResponse(
+                  codigo: 'c4Rk3mXa',
+                  tipo: TipoLink.categoria,
+                  nome: 'Mercearia',
+                  situacao: situacao,
+                  ativo: true,
+                  url: 'https://tabloide.app/f/k7Qm2xPa/c4Rk3mXa',
+                  acessos: 120,
+                ),
+              ],
+            ),
+          );
+
+          await tocar(tester, find.text('Mercearia'));
+
+          expect(find.byType(LinkItemScreen), findsOneWidget);
+          expect(find.text('Baixar etiqueta'), findsOneWidget);
+          expect(
+            find.textContaining('Esta categoria'),
+            aviso == null ? findsNothing : findsOneWidget,
+          );
+          if (aviso != null) expect(find.text(aviso), findsOneWidget);
+        },
+      );
+    }
+
+    testWidgets(
+      'Cenário: Dado um item desligado, quando ligo, então aviso que foi ativado',
+      (tester) async {
+        await abrir(tester);
+
+        await tocar(tester, chaveDe('Leite 1L'));
+
+        expect(ligada(tester, chaveDe('Leite 1L')), isTrue);
+        expect(find.text('QR Code ativado.'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Cenário: Dado a filial desligada nesta página, quando desligo um item, então o aviso usa a situação nova',
+      (tester) async {
+        await abrir(tester);
+        await tocar(tester, chaveDaFilial());
+        await tocar(tester, find.text('Tirar do ar'));
+
+        await tocar(tester, chaveDe('Arroz Tipo 1'));
+
+        expect(links.chamadas.last, 'item p8Rk3mXa false');
+        expect(
+          find.text('O QR Code agora abre a página da filial.'),
+          findsNothing,
+        );
+        expect(
+          find.text('Link desligado. A página da filial está fora do ar.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
       'Cenário: Dado sem conexão, quando desligo um item, então a chave volta e aviso',
       (tester) async {
         await abrir(tester);

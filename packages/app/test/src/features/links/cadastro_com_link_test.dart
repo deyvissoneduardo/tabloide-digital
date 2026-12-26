@@ -11,18 +11,49 @@ const _naoLiberada = FalhaApi(
   mensagem: 'Função não liberada.',
 );
 
+const _ajudasAoDesligar = [
+  (
+    'no ar',
+    true,
+    'O QR Code impresso vai abrir a página da filial. '
+        'Se você ligar de novo, ele volta a funcionar.',
+  ),
+  (
+    'desligada',
+    false,
+    'A página da filial está fora do ar. '
+        'O QR Code impresso só volta a abrir quando o QR Code da filial for ativado.',
+  ),
+];
+
+final _semAFilial = [
+  (
+    'fora da lista',
+    () => FilialRepositoryFake(
+      filiais: [filialFakeBairro.comQrCodeAtivo(qrCodeAtivo: false)],
+    ),
+  ),
+  (
+    'sem lista por falha',
+    () => FilialRepositoryFake(falhaSimulada: const FalhaSemConexao()),
+  ),
+];
+
 class _ProdutoRepositoryMock extends Mock implements ProdutoRepository {}
 
 void main() {
   late ProdutoRepositoryFake produtos;
   late CategoriaRepositoryFake categorias;
   late List<Object?> resultados;
+  late FiliaisController filiais;
 
   Future<void> abrir(
     WidgetTester tester,
     Widget tela, {
     FuncionalidadesRepositoryFake? funcionalidades,
     ProdutoRepository? produtoRepository,
+    bool filialNoAr = true,
+    FilialRepositoryFake? filialRepository,
   }) async {
     tester.view.physicalSize = const Size(390, 2000);
     tester.view.devicePixelRatio = 1;
@@ -36,6 +67,14 @@ void main() {
       repository: categorias,
     );
     await tester.runAsync(() => categoriasDaTela.carregar(filialFake.id));
+    filiais = filiaisControllerDeTeste(
+      repository:
+          filialRepository ??
+          FilialRepositoryFake(
+            filiais: [filialFake.comQrCodeAtivo(qrCodeAtivo: filialNoAr)],
+          ),
+    );
+    await tester.runAsync(filiais.carregar);
     await tester.pumpWidget(
       montarTela(
         Builder(
@@ -50,6 +89,7 @@ void main() {
         produtoRepository: produtoRepository ?? produtos,
         categoriaRepository: categorias,
         categorias: categoriasDaTela,
+        filiais: filiais,
         funcionalidades:
             funcionalidades ??
             FuncionalidadesRepositoryFake(
@@ -203,6 +243,68 @@ void main() {
         expect(find.byType(LinkItemScreen), findsNothing);
       },
     );
+
+    for (final (caso, filialNoAr, ajuda) in _ajudasAoDesligar) {
+      testWidgets(
+        'Cenário: Dado um produto com link e a filial $caso, quando desligo a chave, então a ajuda diz o que o QR Code impresso faz',
+        (tester) async {
+          await abrir(
+            tester,
+            ProdutoFormScreen(
+              filialId: filialFake.id,
+              produto: produtoFakeComLink,
+            ),
+            filialNoAr: filialNoAr,
+          );
+
+          await tocar(tester, 'Link e QR Code deste produto');
+
+          expect(find.text(ajuda), findsOneWidget);
+        },
+      );
+    }
+
+    for (final (caso, repository) in _semAFilial) {
+      testWidgets(
+        'Cenário: Dado um produto com link e a filial $caso, quando desligo a chave, então conta como no ar',
+        (tester) async {
+          await abrir(
+            tester,
+            ProdutoFormScreen(
+              filialId: filialFake.id,
+              produto: produtoFakeComLink,
+            ),
+            filialRepository: repository(),
+          );
+
+          await tocar(tester, 'Link e QR Code deste produto');
+
+          expect(find.text(_ajudasAoDesligar.first.$3), findsOneWidget);
+          expect(find.text(_ajudasAoDesligar.last.$3), findsNothing);
+        },
+      );
+    }
+
+    testWidgets(
+      'Cenário: Dado um produto com a chave desligada, quando a filial sai do ar e volta, então a ajuda acompanha',
+      (tester) async {
+        await abrir(
+          tester,
+          ProdutoFormScreen(
+            filialId: filialFake.id,
+            produto: produtoFakeComLink,
+          ),
+        );
+        await tocar(tester, 'Link e QR Code deste produto');
+
+        for (final (_, noAr, ajuda) in _ajudasAoDesligar.reversed) {
+          filiais.salva(filialFake.comQrCodeAtivo(qrCodeAtivo: noAr));
+          await tester.pumpAndSettle();
+
+          expect(find.text(ajuda), findsOneWidget);
+        }
+      },
+    );
   });
 
   group('Funcionalidade: link no cadastro da categoria no app (RN73)', () {
@@ -272,6 +374,56 @@ void main() {
 
         expect(find.byType(AppCampoLinkItem), findsNothing);
         expect(find.text('Padaria'), findsOneWidget);
+      },
+    );
+
+    for (final (caso, filialNoAr, ajuda) in _ajudasAoDesligar) {
+      testWidgets(
+        'Cenário: Dado uma categoria com link e a filial $caso, quando desligo a chave, então a ajuda diz o que o QR Code impresso faz',
+        (tester) async {
+          await abrir(
+            tester,
+            formulario(categoriaFakeComLink),
+            filialNoAr: filialNoAr,
+          );
+
+          await tocar(tester, 'Link e QR Code desta categoria');
+
+          expect(find.text(ajuda), findsOneWidget);
+        },
+      );
+    }
+
+    for (final (caso, repository) in _semAFilial) {
+      testWidgets(
+        'Cenário: Dado uma categoria com link e a filial $caso, quando desligo a chave, então conta como no ar',
+        (tester) async {
+          await abrir(
+            tester,
+            formulario(categoriaFakeComLink),
+            filialRepository: repository(),
+          );
+
+          await tocar(tester, 'Link e QR Code desta categoria');
+
+          expect(find.text(_ajudasAoDesligar.first.$3), findsOneWidget);
+          expect(find.text(_ajudasAoDesligar.last.$3), findsNothing);
+        },
+      );
+    }
+
+    testWidgets(
+      'Cenário: Dado uma categoria com a chave desligada, quando a filial sai do ar e volta, então a ajuda acompanha',
+      (tester) async {
+        await abrir(tester, formulario(categoriaFakeComLink));
+        await tocar(tester, 'Link e QR Code desta categoria');
+
+        for (final (_, noAr, ajuda) in _ajudasAoDesligar.reversed) {
+          filiais.salva(filialFake.comQrCodeAtivo(qrCodeAtivo: noAr));
+          await tester.pumpAndSettle();
+
+          expect(find.text(ajuda), findsOneWidget);
+        }
       },
     );
   });
