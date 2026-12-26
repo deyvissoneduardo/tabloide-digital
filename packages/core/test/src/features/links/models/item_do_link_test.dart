@@ -68,6 +68,53 @@ void main() {
 
       expect(item.podeIncluirPreco, isFalse);
       expect(item.podeBaixarEtiqueta, isTrue);
+      expect(item.aviso, isNull);
+    });
+
+    for (final (situacao, etiqueta, aviso) in [
+      (SituacaoLink.noAr, true, null),
+      (
+        SituacaoLink.semOfertas,
+        true,
+        'Esta categoria está sem ofertas no momento. O link mostra as outras ofertas da filial.',
+      ),
+      (
+        SituacaoLink.excluido,
+        false,
+        'Esta categoria foi excluída. O link mostra as ofertas da filial.',
+      ),
+    ]) {
+      test(
+        'Cenário: Dado uma categoria ${situacao.name} vinda da lista, então aviso e etiqueta seguem a situação',
+        () {
+          final item = ItemDoLink.daLista(_item(TipoLink.categoria, situacao));
+
+          expect(item.podeBaixarEtiqueta, etiqueta);
+          expect(item.aviso, aviso);
+        },
+      );
+    }
+
+    test('Cenário: Dado uma categoria do cadastro sem produto vigente, então aviso que está sem ofertas e mantenho a etiqueta', () {
+      final item = ItemDoLink.categoria(
+        CategoriaResponse(
+          id: categoriaFakeComLink.id,
+          nome: categoriaFakeComLink.nome,
+          produtos: const ContagemProdutos(
+            vigentes: 0,
+            agendados: 1,
+            vencidos: 2,
+          ),
+          podeExcluir: false,
+          criadoEm: categoriaFakeComLink.criadoEm,
+          atualizadoEm: categoriaFakeComLink.atualizadoEm,
+          link: linkCategoriaFake,
+        ),
+        linkCategoriaFake,
+      );
+
+      expect(item.aviso, startsWith('Esta categoria está sem ofertas'));
+      expect(item.podeBaixarEtiqueta, isTrue);
     });
   });
 

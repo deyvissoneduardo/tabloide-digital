@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:tabloide_app/src/features/categorias/categoria_form_controller.dart';
 import 'package:tabloide_app/src/features/categorias/categoria_form_estado.dart';
 import 'package:tabloide_app/src/features/categorias/categorias_controller.dart';
+import 'package:tabloide_app/src/features/filiais/filiais_controller.dart';
 import 'package:tabloide_app/src/features/links/link_item_screen.dart';
 import 'package:tabloide_core/tabloide_core.dart';
 import 'package:validatorless/validatorless.dart';
@@ -91,6 +92,11 @@ class _CategoriaFormScreenState extends State<CategoriaFormScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<CategoriaFormController>();
+    final filial = context
+        .watch<FiliaisController>()
+        .filiais
+        .where((f) => f.id == widget.filialId)
+        .firstOrNull;
     final enviando = controller.estado is CategoriaFormEnviando;
     return Scaffold(
       appBar: AppBar(
@@ -123,6 +129,7 @@ class _CategoriaFormScreenState extends State<CategoriaFormScreen> {
               tipo: TipoLink.categoria,
               valor: _linkAtivo,
               jaTinhaLink: _tinhaLink,
+              filialNoAr: filial?.qrCodeAtivo ?? true,
               habilitado: !enviando,
               aoMudar: (valor) => setState(() => _linkAtivo = valor),
             ),

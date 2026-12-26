@@ -130,16 +130,19 @@ class _SecaoQrCodesState extends State<SecaoQrCodes> {
     LinkFilialItemResponse item, {
     required bool ativo,
   }) async {
-    final falha = await context.read<QrCodesController>().definirItem(
-      item,
-      ativo: ativo,
-    );
+    final controller = context.read<QrCodesController>();
+    final falha = await controller.definirItem(item, ativo: ativo);
     if (!mounted) return;
     if (falha != null) return _avisarFalha(falha);
-    mostrarAviso(
-      context,
-      ativo ? 'QR Code ativado.' : 'O QR Code agora abre a página da filial.',
-    );
+    final filialNoAr = switch (controller.estado) {
+      QrCodesCarregados(:final filial) => filial.ativo,
+      _ => true,
+    };
+    mostrarAviso(context, switch (ativo) {
+      true => 'QR Code ativado.',
+      false when filialNoAr => 'O QR Code agora abre a página da filial.',
+      false => 'Link desligado. A página da filial está fora do ar.',
+    });
   }
 
   Future<void> _carregarMais() async {
